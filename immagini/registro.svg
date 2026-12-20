@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Registro elettronico">
+  <!-- Cartellina blu con foglio, fermaglio arancio con nodo, tre righe spuntate in verde, arancio e rosso -->
+  <rect x="16" y="14" width="68" height="80" rx="9" fill="#78A5BD"/>
+  <rect x="25" y="25" width="50" height="60" rx="4" fill="#ffffff"/>
+  <rect x="34" y="7" width="32" height="15" rx="5" fill="#F6A14F"/>
+  <circle cx="50" cy="14.5" r="4" fill="#ffffff"/>
+  <circle cx="50" cy="14.5" r="1.8" fill="#F6A14F"/>
+
+  <g stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <rect x="31" y="33" width="11" height="11" rx="3" fill="#A9BB81" stroke="none"/>
+    <path d="M33.8 38.6l2.2 2.2 4-4.2"/>
+    <rect x="31" y="50" width="11" height="11" rx="3" fill="#F6A14F" stroke="none"/>
+    <path d="M33.8 55.6l2.2 2.2 4-4.2"/>
+    <rect x="31" y="67" width="11" height="11" rx="3" fill="#E0595F" stroke="none"/>
+    <path d="M33.8 72.6l2.2 2.2 4-4.2"/>
+  </g>
+
+  <g fill="#cfdbe3">
+    <rect x="46" y="35" width="23" height="3" rx="1.5"/>
+    <rect x="46" y="40" width="15" height="3" rx="1.5"/>
+    <rect x="46" y="52" width="23" height="3" rx="1.5"/>
+    <rect x="46" y="57" width="18" height="3" rx="1.5"/>
+    <rect x="46" y="69" width="23" height="3" rx="1.5"/>
+    <rect x="46" y="74" width="12" height="3" rx="1.5"/>
+  </g>
+</svg>

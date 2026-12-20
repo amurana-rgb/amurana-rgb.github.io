@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="IMASoft">
+  <!-- Quattro tessere nei colori del marchio, ruotate a rombo, con un nodo al centro -->
+  <g transform="rotate(45 50 50)">
+    <rect x="18" y="18" width="30" height="30" rx="7" fill="#78A5BD"/>
+    <rect x="52" y="18" width="30" height="30" rx="7" fill="#A9BB81"/>
+    <rect x="18" y="52" width="30" height="30" rx="7" fill="#F6A14F"/>
+    <rect x="52" y="52" width="30" height="30" rx="7" fill="#E0595F"/>
+  </g>
+  <circle cx="50" cy="50" r="9" fill="#ffffff"/>
+  <circle cx="50" cy="50" r="4.5" fill="#0c0e13"/>
+</svg>
