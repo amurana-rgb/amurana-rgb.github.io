@@ -77,8 +77,8 @@ const PROGETTI = [
     sito: "",
   },
   {
-    nome: { en: "Electronic school register", it: "Registro elettronico" },
-    sottotitolo: { en: "The complete platform for schools", it: "La piattaforma completa per le scuole" },
+    nome: "ArkaSchool",
+    sottotitolo: { en: "The complete electronic register for schools", it: "Il registro elettronico completo per le scuole" },
     descrizione: {
       en: "Web portal, Android app and management software for the school office and administration.",
       it: "Portale web, app Android e gestionale per segreteria e amministrazione.",
