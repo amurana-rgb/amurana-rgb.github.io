@@ -40,13 +40,37 @@
   .elenco li { padding:13px 0; border-top:1px solid var(--line); }
   .limiti { margin-top:28px; padding:18px 20px; border-left:3px solid var(--arancio); background:var(--panel); max-width:62ch; }
 
-  /* Versione completa */
-  .ai { display:grid; grid-template-columns:1.1fr .9fr; gap:clamp(28px, 5vw, 64px); align-items:center; margin-top:48px; }
-  .ai h3 { font-size:clamp(1.4rem, 2.4vw, 1.9rem); letter-spacing:-.025em; }
-  .ai p { color:var(--muted); margin-top:14px; max-width:52ch; }
-  .funzioni { display:grid; grid-template-columns:repeat(3, 1fr); gap:44px clamp(28px, 4vw, 56px); margin-top:64px; }
-  .funzioni > div { border-top:2px solid var(--c); padding-top:18px; }
-  .funzioni p { color:var(--muted); margin-top:8px; }
+  /* Versione completa: scene che avanzano con lo scorrimento */
+  .grande { font-size:clamp(2.3rem, 5.4vw, 4.4rem); letter-spacing:-.045em; line-height:1.02; max-width:17ch; }
+  .inclina { perspective:1400px; }
+  .inclina .schermo { transform-origin:50% 0; transform:rotateX(calc((1 - var(--k, 1)) * 32deg)) scale(calc(.86 + var(--k, 1) * .14)); }
+  .scena { height:calc(100vh + var(--n, 1) * 62vh); margin-top:clamp(40px, 6vw, 90px); }
+  .palco { position:sticky; top:64px; height:calc(100vh - 64px); height:calc(100svh - 64px); max-width:1480px; margin:0 auto; padding:0 var(--pad);
+    display:grid; grid-template-columns:minmax(270px, .8fr) 2fr; gap:clamp(28px, 4vw, 64px); align-items:center; }
+  .specchio .palco { grid-template-columns:2fr minmax(270px, .8fr); }
+  .specchio .testi { order:1; }
+  .testi { position:relative; z-index:1; } /* sopra l'ombra della finestra */
+  .testi h2 { font-size:clamp(1.8rem, 2.9vw, 2.8rem); }
+  .testi ol { list-style:none; margin:30px 0 0; padding:0; }
+  .testi li { padding:0 0 20px 20px; border-left:2px solid var(--line2); opacity:.55; transition:opacity .3s, border-color .3s; }
+  .testi li:last-child { padding-bottom:0; }
+  .testi li.attivo { opacity:1; border-color:var(--arancio); }
+  .testi li p { color:var(--muted); margin-top:4px; }
+  .finestra { position:relative; overflow:hidden; aspect-ratio:1360/860; border:1px solid var(--line2); border-radius:12px; background:#1f2023; box-shadow:0 40px 100px rgba(0,0,0,.6); }
+  .rullo { position:absolute; top:0; left:0; height:100%; aspect-ratio:1360/860; transform-origin:0 0; will-change:transform; }
+  .rullo img { position:absolute; inset:0; width:100%; height:100%; }
+  .meteo { padding-top:clamp(80px, 11vw, 150px); }
+  .meteo .inclina { margin-top:48px; }
+  .altro { display:grid; grid-template-columns:1fr 1fr; gap:64px clamp(20px, 2.6vw, 36px); margin-top:clamp(80px, 11vw, 150px); }
+  .altro > div:last-child { grid-column:1/-1; display:grid; grid-template-columns:1fr 1fr; column-gap:inherit; align-content:center; }
+  .altro > div:last-child .ritaglio { grid-row:1/3; }
+  .altro > div:last-child h3 { align-self:end; font-size:1.5rem; }
+  .altro h3 { margin-top:20px; }
+  .altro p { color:var(--muted); margin-top:6px; }
+  /* L'immagine è più alta del riquadro e scorre un po' più piano della pagina */
+  .ritaglio { overflow:hidden; aspect-ratio:1.55; border:1px solid var(--line2); border-radius:10px; background:#2a2c33; }
+  .ritaglio img { display:block; width:100%; height:auto; transform:translateY(calc((var(--k, 1) - 1) * 6%)); }
+  .nota { color:var(--muted); font-size:.9rem; max-width:88ch; margin-top:56px; }
 
   /* Guida */
   .gmail { margin-top:48px; border:1px solid var(--line2); background:var(--panel); padding:clamp(24px, 4vw, 52px); }
@@ -69,13 +93,22 @@
   .impronta { font:.78rem/1.6 var(--mono); color:var(--muted); overflow-wrap:anywhere; margin-top:14px; }
 
   @media (max-width:900px) {
-    .prova, .ai, .due, .piattaforme { grid-template-columns:1fr; }
-    .funzioni { grid-template-columns:1fr 1fr; }
-    /* Sul telefono la finestra intera sarebbe illeggibile: se ne vede la parte con le email */
-    .apertura .schermo { aspect-ratio:1/1; object-fit:cover; object-position:36% 0; }
+    .prova, .due, .piattaforme { grid-template-columns:1fr; }
+    /* Sul telefono la finestra intera sarebbe illeggibile: se ne vede una parte */
+    .inclina .schermo { aspect-ratio:1/1; object-fit:cover; object-position:36% 0; }
+    .meteo .schermo { object-position:100% 0; }
+    .altro, .altro > div:last-child { grid-template-columns:1fr; }
+    .altro > div:last-child .ritaglio { grid-row:auto; }
+    .altro > div:last-child h3 { font-size:1.2rem; }
+    .palco, .specchio .palco { grid-template-columns:1fr; align-content:center; gap:26px; }
+    .testi, .specchio .testi { order:1; }
+    .finestra { aspect-ratio:1/1; max-height:52vh; max-height:52svh; width:100%; }
+    /* Una didascalia alla volta, tutte nello stesso posto */
+    .testi ol { display:grid; margin-top:18px; }
+    .testi li { grid-area:1/1; opacity:0; padding-bottom:0; }
   }
   @media (max-width:600px) {
-    .funzioni, .apertura .testo { grid-template-columns:1fr; }
+    .apertura .testo { grid-template-columns:1fr; }
     .passi li { grid-template-columns:38px 1fr; }
   }
 </style>
@@ -111,11 +144,148 @@
       </div>
     </div>
   </div>
-  <img class="schermo" lang="en" src="immagini/arkamail/posta-en.webp" width="1500" height="950" alt="ArkaMail Demo: messages from two accounts in one inbox, with the selected email open beside the list">
-  <img class="schermo" lang="it" src="immagini/arkamail/posta-it.webp" width="1500" height="950" alt="ArkaMail Demo: i messaggi di due account in un’unica posta in arrivo, con l’email scelta aperta accanto all’elenco">
+  <div class="inclina">
+    <img class="schermo" lang="en" src="immagini/arkamail/completa/posta-en.webp" width="2000" height="1265" alt="ArkaMail: messages from two accounts in one inbox, with the selected email open beside the list">
+    <img class="schermo" lang="it" src="immagini/arkamail/completa/posta-it.webp" width="2000" height="1265" alt="ArkaMail: i messaggi di due account in un’unica posta in arrivo, con l’email scelta aperta accanto all’elenco">
+  </div>
 </header>
 
-<section>
+<section id="completa">
+  <div class="wrap">
+    <h2 class="grande"><span lang="en">See what the full version can do</span><span lang="it">Guarda cosa sa fare la versione completa</span></h2>
+    <p class="intro" lang="en">Everything in the demo, with no 15-day limit and no limit of two accounts, plus an AI assistant, Google and Microsoft sign-in, encryption, import and backup.</p><p class="intro" lang="it">Tutto quello che c’è nella demo, senza il limite di 15 giorni né quello di due account, più l’assistente AI, l’accesso con Google e Microsoft, la cifratura, l’importazione e i backup.</p>
+  </div>
+
+  <div class="scena" id="scrivi" data-fuoco="50,50,1 71,58,1.75 71,58,1.75 71,58,1.75" data-foto="scrivi-1 scrivi-2 scrivi-3 scrivi-4">
+    <div class="palco">
+      <div class="testi">
+        <h2><span lang="en">Write in a hurry, send it right</span><span lang="it">Scrivi di fretta, invia senza errori</span></h2>
+        <ol>
+          <li>
+            <h3><span lang="en">Type without looking back</span><span lang="it">Scrivi senza pensarci</span></h3>
+            <p lang="en">Typos, missing accents, a word that is not the right one: they happen.</p><p lang="it">Accenti dimenticati, lettere saltate, una parola al posto di un’altra: capita.</p>
+          </li>
+          <li>
+            <h3><span lang="en">Press Correct</span><span lang="it">Premi Correggi</span></h3>
+            <p lang="en">The AI reads your text and fixes only the mistakes. The words stay yours.</p><p lang="it">L’AI legge il testo e sistema solo gli errori. Le parole restano le tue.</p>
+          </li>
+          <li>
+            <h3><span lang="en">Compare the two versions</span><span lang="it">Confronta le due versioni</span></h3>
+            <p lang="en">Your text stays below until you decide.</p><p lang="it">Il tuo testo resta sotto finché non decidi.</p>
+          </li>
+          <li>
+            <h3><span lang="en">Replace it with one click</span><span lang="it">Sostituisci con un clic</span></h3>
+            <p lang="en">It can also rephrase, shorten, change the tone, translate, or write the whole email from one sentence.</p><p lang="it">Sa anche riformulare, accorciare, cambiare tono, tradurre o scrivere tutta l’email partendo da una frase.</p>
+          </li>
+        </ol>
+      </div>
+      <div class="finestra"><div class="rullo"></div></div>
+    </div>
+  </div>
+
+  <div class="scena specchio" id="leggi" data-fuoco="50,50,1 76,34,1.75 76,34,1.75 50,42,1.7" data-foto="leggi-1 leggi-2 leggi-3 settimana">
+    <div class="palco">
+      <div class="testi">
+        <h2><span lang="en">A long email, understood in four lines</span><span lang="it">Una lunga email, capita in quattro righe</span></h2>
+        <ol>
+          <li>
+            <h3><span lang="en">A quote with too many details arrives</span><span lang="it">Arriva un preventivo pieno di dettagli</span></h3>
+            <p lang="en">Prices, deadlines, requests and a meeting, all in the same message.</p><p lang="it">Prezzi, scadenze, richieste e un appuntamento, tutto nello stesso messaggio.</p>
+          </li>
+          <li>
+            <h3><span lang="en">Summarize gives you the point</span><span lang="it">Riassumi va al sodo</span></h3>
+            <p lang="en">And it tells you what you are expected to do.</p><p lang="it">E ti dice che cosa devi fare tu.</p>
+          </li>
+          <li>
+            <h3><span lang="en">The replies are ready</span><span lang="it">Le risposte sono pronte</span></h3>
+            <p lang="en">Pick one and the AI writes it for you. It has also noticed the meeting.</p><p lang="it">Ne scegli una e l’AI la scrive per te. E si è accorta anche dell’appuntamento.</p>
+          </li>
+          <li>
+            <h3><span lang="en">The meeting goes to your calendar</span><span lang="it">L’appuntamento finisce nel calendario</span></h3>
+            <p lang="en">One click, with day, time and place already filled in.</p><p lang="it">Un clic, con giorno, ora e luogo già compilati.</p>
+          </li>
+        </ol>
+      </div>
+      <div class="finestra"><div class="rullo"></div></div>
+    </div>
+  </div>
+
+  <div class="scena" id="traduci" data-fuoco="74,55,1.7 74,55,1.7" data-tendina data-foto="traduci-1 traduci-2">
+    <div class="palco">
+      <div class="testi">
+        <h2><span lang="en">It arrives in German, you read it in English</span><span lang="it">Arriva in tedesco, la leggi in italiano</span></h2>
+        <ol>
+          <li>
+            <h3><span lang="en">An email in another language</span><span lang="it">Un’email in un’altra lingua</span></h3>
+            <p lang="en">ArkaMail notices it and offers to translate it.</p><p lang="it">ArkaMail se ne accorge e ti propone di tradurla.</p>
+          </li>
+          <li>
+            <h3><span lang="en">Only the words change</span><span lang="it">Cambiano solo le parole</span></h3>
+            <p lang="en">Colours, tables, pictures and links stay where they were. The original is one click away.</p><p lang="it">Colori, tabelle, immagini e link restano al loro posto. L’originale è a un clic.</p>
+          </li>
+        </ol>
+      </div>
+      <div class="finestra"><div class="rullo"></div></div>
+    </div>
+  </div>
+
+  <div class="scena specchio" id="temi" data-tendina data-foto="tema-1 tema-2 tema-3 tema-4 tema-5">
+    <div class="palco">
+      <div class="testi">
+        <h2><span lang="en">Dress it your way</span><span lang="it">Vestilo come vuoi tu</span></h2>
+        <ol>
+          <li>
+            <h3><span lang="en">Nine colour themes, light or dark</span><span lang="it">Nove temi di colore, chiari o scuri</span></h3>
+            <p lang="en">You can also choose text size, list density and a picture behind the bars. The themes are in the demo too.</p><p lang="it">Scegli anche la dimensione del testo, la densità dell’elenco e un’immagine dietro le barre. I temi ci sono anche nella demo.</p>
+          </li>
+        </ol>
+      </div>
+      <div class="finestra"><div class="rullo"></div></div>
+    </div>
+  </div>
+
+  <div class="wrap meteo">
+    <h2><span lang="en">Your month, with the weather on it</span><span lang="it">Il tuo mese, con il meteo sopra</span></h2>
+    <p class="intro" lang="en">All your calendars in one view, Google and Microsoft included, and the forecast for the next 16 days.</p><p class="intro" lang="it">Tutti i tuoi calendari in un’unica vista, Google e Microsoft compresi, e le previsioni dei prossimi 16 giorni.</p>
+    <div class="inclina">
+      <img class="schermo" lang="en" loading="lazy" src="immagini/arkamail/completa/calendario-en.webp" width="2000" height="1265" alt="The calendar by month, with events from three calendars and a weather icon on each of the next days">
+      <img class="schermo" lang="it" loading="lazy" src="immagini/arkamail/completa/calendario-it.webp" width="2000" height="1265" alt="Il calendario del mese, con gli impegni di tre calendari e l’icona del meteo sui prossimi giorni">
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="altro">
+      <div>
+        <div class="ritaglio"><img lang="en" loading="lazy" src="immagini/arkamail/completa/google-en.webp" width="1240" height="900" alt=""><img lang="it" loading="lazy" src="immagini/arkamail/completa/google-it.webp" width="1240" height="900" alt=""></div>
+        <h3><span lang="en">Google and Microsoft, without app passwords</span><span lang="it">Google e Microsoft, senza password per le app</span></h3>
+        <p lang="en">Sign in on their own page. Mail, calendar, contacts and tasks arrive together, with Meet and Teams calls in your events. It also works with Outlook.com and Microsoft 365.</p><p lang="it">Accedi dalla loro pagina. Posta, calendario, contatti e attività arrivano insieme, con le riunioni Meet e Teams negli eventi. Vale anche per Outlook.com e Microsoft 365.</p>
+      </div>
+      <div>
+        <div class="ritaglio"><img lang="en" loading="lazy" src="immagini/arkamail/completa/cifra-en.webp" width="1240" height="900" alt=""><img lang="it" loading="lazy" src="immagini/arkamail/completa/cifra-it.webp" width="1240" height="900" alt=""></div>
+        <h3><span lang="en">Signed and encrypted email</span><span lang="it">Email firmate e cifrate</span></h3>
+        <p lang="en">OpenPGP and S/MIME: only the person you write to can open the message, and they know it is really yours.</p><p lang="it">OpenPGP e S/MIME: solo chi riceve il messaggio può aprirlo, e sa che è davvero tuo.</p>
+      </div>
+      <div>
+        <div class="ritaglio"><img lang="en" loading="lazy" src="immagini/arkamail/completa/importa-en.webp" width="1240" height="900" alt=""><img lang="it" loading="lazy" src="immagini/arkamail/completa/importa-it.webp" width="1240" height="900" alt=""></div>
+        <h3><span lang="en">Bring your old mail with you</span><span lang="it">Porta con te la vecchia posta</span></h3>
+        <p lang="en">From eM Client and from PST, MBOX and EML files, such as those exported by Thunderbird. The new Outlook hands over its accounts.</p><p lang="it">Da eM Client e dai file PST, MBOX ed EML, come quelli esportati da Thunderbird. Dal nuovo Outlook arrivano gli account.</p>
+      </div>
+      <div>
+        <div class="ritaglio"><img lang="en" loading="lazy" src="immagini/arkamail/completa/backup-en.webp" width="1240" height="900" alt=""><img lang="it" loading="lazy" src="immagini/arkamail/completa/backup-it.webp" width="1240" height="900" alt=""></div>
+        <h3><span lang="en">Backups that run by themselves</span><span lang="it">Backup che si fanno da soli</span></h3>
+        <p lang="en">Mail and settings saved every few days in the folder you choose, ready to be restored.</p><p lang="it">Posta e impostazioni salvate ogni tot giorni nella cartella che scegli, pronte da ripristinare.</p>
+      </div>
+      <div>
+        <div class="ritaglio"><img lang="en" loading="lazy" src="immagini/arkamail/completa/accesso-ai-en.webp" width="1240" height="900" alt=""><img lang="it" loading="lazy" src="immagini/arkamail/completa/accesso-ai-it.webp" width="1240" height="900" alt=""></div>
+        <h3><span lang="en">Your AI apps can search your mail</span><span lang="it">Le tue app di AI cercano nella posta</span></h3>
+        <p lang="en">Claude, ChatGPT and others read only the mailboxes you allow. They cannot send, move or delete anything, and it is off until you turn it on.</p><p lang="it">Claude, ChatGPT e altre leggono solo le caselle che permetti. Non possono inviare, spostare o eliminare nulla, ed è spento finché non lo attivi.</p>
+      </div>
+    </div>
+    <p class="nota" lang="en">For the AI assistant you choose the service and use your own key: Claude, OpenAI, Gemini, or Ollama, which runs on your PC so that no text leaves it. These are real screens of the full version, with made-up names and messages; the AI answers are examples.</p><p class="nota" lang="it">Per l’assistente AI scegli tu il servizio e usi la tua chiave: Claude, OpenAI, Gemini oppure Ollama, che lavora sul tuo PC senza far uscire i testi. Queste sono schermate vere della versione completa, con nomi e messaggi inventati; le risposte dell’AI sono esempi.</p>
+  </div>
+</section>
+
+<section id="prova">
   <div class="wrap prova">
     <div>
       <h2><span lang="en">New in the demo: your calendar</span><span lang="it">Novità della demo: il tuo calendario</span></h2>
@@ -145,61 +315,6 @@
       <img class="schermo" lang="it" loading="lazy" src="immagini/arkamail/calendario-it.webp" width="1500" height="950" alt="ArkaMail Demo: il calendario, con una settimana di impegni personali, di famiglia e di lavoro">
       <p class="limiti" lang="en">The demo is careful with your data. Deleted emails stay in the Trash, and the events you already had can only be read: you can change or delete only those you create in the demo.</p>
       <p class="limiti" lang="it">La demo è prudente con i tuoi dati. Le email eliminate restano nel Cestino e gli appuntamenti che avevi già si possono solo leggere: puoi modificare o eliminare solo quelli creati nella demo.</p>
-    </div>
-  </div>
-</section>
-
-<section id="completa">
-  <div class="wrap">
-    <h2><span lang="en">What the full version adds</span><span lang="it">Cosa aggiunge la versione completa</span></h2>
-    <p class="intro" lang="en">Everything in the demo, with no 15-day limit and no limit of two accounts, plus the features below.</p>
-    <p class="intro" lang="it">Tutto quello che c’è nella demo, senza il limite di 15 giorni né quello di due account, più le funzioni qui sotto.</p>
-
-    <div class="ai">
-      <div>
-        <img class="schermo" lang="en" loading="lazy" src="immagini/arkamail/ai-en.webp" width="898" height="495" alt="Full version: the AI tab while writing a message, with its nine functions">
-        <img class="schermo" lang="it" loading="lazy" src="immagini/arkamail/ai-it.webp" width="898" height="495" alt="Versione completa: la scheda AI mentre scrivi un messaggio, con le sue nove funzioni">
-      </div>
-      <div>
-        <h3><span lang="en">An AI assistant where you write and read</span><span lang="it">Un assistente AI dove scrivi e dove leggi</span></h3>
-        <p lang="en">It drafts, corrects, shortens and translates, and can write in your own style. It sums up long conversations, suggests replies, and finds emails when you describe them in plain words.</p>
-        <p lang="it">Scrive bozze, corregge, accorcia e traduce, anche con il tuo stile. Riassume le conversazioni lunghe, suggerisce le risposte e trova le email descritte a parole tue.</p>
-        <p lang="en">You choose the service and use your own key: Claude, ChatGPT (OpenAI), Gemini, or Ollama, which runs on your PC so that no text leaves it.</p>
-        <p lang="it">Il servizio lo scegli tu, con la tua chiave: Claude, ChatGPT (OpenAI), Gemini oppure Ollama, che lavora sul tuo PC senza far uscire i testi.</p>
-      </div>
-    </div>
-
-    <div class="funzioni">
-      <div style="--c:var(--blu)">
-        <h3><span lang="en">Google in one click</span><span lang="it">Google con un clic</span></h3>
-        <p lang="en">Sign in on Google’s own page, with no app password. Gmail, Calendar, Contacts and Tasks arrive together, and you can add a Meet call to an event.</p>
-        <p lang="it">Accedi dalla pagina di Google, senza password per le app. Gmail, Calendar, Contatti e Tasks arrivano insieme e puoi aggiungere una riunione Meet a un evento.</p>
-      </div>
-      <div style="--c:var(--verde)">
-        <h3><span lang="en">Outlook.com and Microsoft 365</span><span lang="it">Outlook.com e Microsoft 365</span></h3>
-        <p lang="en">Mail, calendar, contacts and Microsoft To Do, with Teams meetings in your events.</p>
-        <p lang="it">Posta, calendario, contatti e Microsoft To Do, con le riunioni Teams nei tuoi eventi.</p>
-      </div>
-      <div style="--c:var(--arancio)">
-        <h3><span lang="en">Encrypted and signed email</span><span lang="it">Email cifrate e firmate</span></h3>
-        <p lang="en">OpenPGP and S/MIME: sign, encrypt and check signatures while you write and read.</p>
-        <p lang="it">OpenPGP e S/MIME: firmi, cifri e verifichi le firme mentre scrivi e leggi.</p>
-      </div>
-      <div style="--c:var(--rosso)">
-        <h3><span lang="en">Bring your old mail with you</span><span lang="it">Porta con te la vecchia posta</span></h3>
-        <p lang="en">Import from eM Client, from Outlook files (PST, OST) and from MBOX and EML files, such as those exported by Thunderbird.</p>
-        <p lang="it">Importa da eM Client, dai file di Outlook (PST, OST) e dai file MBOX ed EML, come quelli esportati da Thunderbird.</p>
-      </div>
-      <div style="--c:var(--blu)">
-        <h3><span lang="en">Automatic backup</span><span lang="it">Backup automatico</span></h3>
-        <p lang="en">Mail and settings copied to a folder of your choice every few days, and restored when you need them.</p>
-        <p lang="it">Posta e impostazioni copiate in una cartella a tua scelta ogni tot giorni, da ripristinare quando serve.</p>
-      </div>
-      <div style="--c:var(--verde)">
-        <h3><span lang="en">Your AI apps can search your mail</span><span lang="it">Le tue app di AI cercano nella posta</span></h3>
-        <p lang="en">Claude, ChatGPT for desktop and others can search and read the mailboxes you allow. They cannot send, move or delete anything, and it is off until you turn it on.</p>
-        <p lang="it">Claude, ChatGPT per computer e altre possono cercare e leggere nelle caselle che permetti. Non possono inviare, spostare o eliminare nulla, ed è spento finché non lo attivi.</p>
-      </div>
     </div>
   </div>
 </section>
@@ -279,7 +394,59 @@
 </footer>
 
 <script>
-  collegaLingue(() => {});
+  const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const limita = (v, a, b) => Math.min(b, Math.max(a, v));
+  const dolce = (k) => k * k * (3 - 2 * k);
+
+  // Una scena = foto una sull'altra (data-foto) e, per ognuna, il punto da inquadrare (data-fuoco: x%, y%, ingrandimento).
+  const scene = [...document.querySelectorAll(".scena")].map((e) => {
+    const nomi = e.dataset.foto.split(" ");
+    e.style.setProperty("--n", nomi.length);
+    return { e, nomi, tendina: "tendina" in e.dataset, rullo: e.querySelector(".rullo"), voci: [...e.querySelectorAll("li")],
+      fuochi: (e.dataset.fuoco || nomi.map(() => "50,50,1").join(" ")).split(" ").map((f) => f.split(",").map(Number)) };
+  });
+
+  function scorri() {
+    const alto = innerHeight;
+    // Finestre che si raddrizzano e ritagli che scorrono: --k va da 0 (appena entrati) a 1
+    if (!calmo) for (const e of document.querySelectorAll(".inclina, .ritaglio")) {
+      const r = e.getBoundingClientRect();
+      if (r.top < alto && r.bottom > 0) e.style.setProperty("--k", dolce(limita((alto - r.top) / (e.className === "ritaglio" ? alto + r.height : alto * 0.8), 0, 1)).toFixed(4));
+    }
+    for (const s of scene) {
+      const r = s.e.getBoundingClientRect();
+      if (r.top > alto * 1.5 || r.bottom < -alto * 0.5) continue;
+      const n = s.nomi.length, t = limita(-(r.top - 64) / (r.height - alto + 64), 0, 0.9999) * n, i = Math.floor(t);
+      // Ogni passo: prima il cambio, poi la foto resta ferma il tempo di leggere. Con "riduci movimento" il cambio è netto.
+      const k = i === 0 || calmo ? 1 : dolce(limita((t - i) / (s.tendina ? 0.75 : 0.45), 0, 1));
+      const largo = (100 * s.rullo.parentElement.clientWidth) / s.rullo.offsetWidth; // meno di 100 sul telefono, dove se ne vede solo una parte
+      const [x, y, zoom] = s.fuochi[i].map((v, j) => { const da = s.fuochi[Math.max(0, i - 1)][j]; return da + (v - da) * k; });
+      const z = largo < 99 ? Math.max(1, zoom * 0.74) : zoom; // sul telefono ci si avvicina meno, così le righe entrano intere
+      const sinistra = limita(largo / 2 - z * x, largo - 100 * z, 0);
+      s.rullo.style.transform = `translate(${sinistra}%, ${limita(50 - z * y, 100 - 100 * z, 0)}%) scale(${z})`;
+      [...s.rullo.children].forEach((f, j) => {
+        const v = j < i ? 1 : j === i ? k : 0;
+        const taglio = (q) => (q * largo - sinistra) / z; // la tendina attraversa la parte inquadrata, non tutta la foto
+        if (s.tendina) f.style.clipPath = j === 0 || v === 1 ? "none" : v === 0 ? "inset(100%)" : `polygon(0 0, ${taglio(v * 1.2)}% 0, ${taglio(v * 1.2 - 0.2)}% 100%, 0 100%)`;
+        else f.style.opacity = j ? v : 1;
+      });
+      s.voci.forEach((v, j) => v.classList.toggle("attivo", j === Math.min(i, s.voci.length - 1)));
+    }
+  }
+  let atteso = false;
+  const chiedi = () => { if (!atteso) { atteso = true; requestAnimationFrame(() => { atteso = false; scorri(); }); } };
+  addEventListener("scroll", chiedi, { passive: true });
+  addEventListener("resize", chiedi);
+
+  collegaLingue(() => {
+    for (const s of scene) s.rullo.replaceChildren(...s.nomi.map((nome) => {
+      const f = new Image();
+      f.loading = "lazy"; f.decoding = "async"; f.alt = ""; // le didascalie accanto dicono già che cosa si vede
+      f.src = `immagini/arkamail/completa/${nome}-${lingua}.webp`;
+      return f;
+    }));
+    scorri();
+  });
 </script>
 </body>
 </html>
