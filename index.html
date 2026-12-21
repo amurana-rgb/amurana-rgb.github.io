@@ -5,52 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IMASoft</title>
 <link rel="icon" href="immagini/imasoft.svg" type="image/svg+xml">
+<link rel="stylesheet" href="stile.css">
+<script src="comune.js"></script>
 <style>
-  :root {
-    --bg:#06070a; --panel:#0c0e13; --text:#eceef3; --muted:#8a90a0; --dim:#4b5060;
-    --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.16);
-    /* I quattro colori del marchio */
-    --blu:#78a5bd; --verde:#a9bb81; --rosso:#e0595f; --arancio:#f6a14f;
-    --acc:var(--blu); --acc2:var(--arancio);
-    --striscia:linear-gradient(90deg, var(--blu) 0 25%, var(--verde) 25% 50%, var(--arancio) 50% 75%, var(--rosso) 75%);
-    --sans:"Segoe UI Variable Display", "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
-    --mono:"Cascadia Code", "JetBrains Mono", ui-monospace, "SF Mono", Consolas, monospace;
-    --pad:clamp(20px, 5vw, 72px);
-  }
-  * { box-sizing:border-box; }
-  html { scroll-behavior:smooth; }
-  body { margin:0; background:var(--bg); color:var(--text); font-family:var(--sans); line-height:1.6; overflow-x:hidden; -webkit-font-smoothing:antialiased; }
-  a { color:inherit; text-decoration:none; }
-  :focus-visible { outline:2px solid var(--acc2); outline-offset:3px; }
-  .mono { font-family:var(--mono); font-size:.78rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
-  .wrap { max-width:1240px; margin:0 auto; padding:0 var(--pad); }
-
-  /* Griglia di fondo */
-  body::before { content:""; position:fixed; inset:0; z-index:-2; pointer-events:none;
-    background-image:linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
-    background-size:80px 80px; mask-image:radial-gradient(ellipse 80% 60% at 70% 10%, #000, transparent 70%); opacity:.55; }
-  body::after { content:""; position:fixed; z-index:-1; pointer-events:none; width:70vmax; height:70vmax; top:-35vmax; right:-20vmax;
-    background:radial-gradient(circle at 40% 40%, rgba(120,165,189,.16), transparent 45%), radial-gradient(circle at 62% 58%, rgba(246,161,79,.08), transparent 40%),
-      radial-gradient(circle at 45% 65%, rgba(224,89,95,.06), transparent 40%), radial-gradient(circle at 60% 35%, rgba(169,187,129,.08), transparent 40%); }
-
-  /* Barra */
-  nav { position:sticky; top:0; z-index:20; border-bottom:1px solid var(--line); background:rgba(6,7,10,.7); backdrop-filter:blur(16px); }
-  nav::after { content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px; background:var(--striscia); opacity:.85; }
-  nav .wrap { display:flex; align-items:center; justify-content:space-between; height:64px; }
-  .marchio { display:flex; align-items:center; gap:10px; }
-  .marchio b { font-size:1.15rem; letter-spacing:-.01em; display:flex; align-items:center; gap:10px; }
-  .marchio img { width:30px; height:30px; transition:transform .6s cubic-bezier(.2,.7,.2,1); }
-  .marchio:hover img { transform:rotate(90deg); }
-  .marchio small { font-family:var(--mono); font-size:.72rem; color:var(--dim); }
-  nav ul { display:flex; align-items:center; gap:28px; list-style:none; margin:0; padding:0; }
-  nav ul a { font-size:.9rem; color:var(--muted); transition:color .2s; }
-  nav ul a:hover { color:var(--text); }
-
-  .lingue { display:flex; border:1px solid var(--line2); }
-  .lingue button { font:500 .75rem var(--mono); min-width:38px; min-height:32px; border:0; background:none; color:var(--muted); cursor:pointer; transition:background .2s, color .2s; }
-  .lingue button:hover { color:var(--text); }
-  .lingue button[aria-pressed="true"] { background:var(--text); color:var(--bg); }
-
   /* Apertura */
   .hero { min-height:calc(100svh - 64px); display:grid; grid-template-columns:1.2fr .8fr; align-items:center; gap:40px; padding-top:40px; padding-bottom:40px; }
   .hero h1 { font-size:clamp(2.6rem, 6.4vw, 5.6rem); line-height:1.02; letter-spacing:-.045em; font-weight:600; margin:22px 0 26px; }
@@ -58,11 +15,6 @@
     -webkit-background-clip:text; background-clip:text; color:transparent; animation:luce 7s ease-in-out infinite; }
   @keyframes luce { 50% { background-position:100% 0; } }
   .hero p { color:var(--muted); font-size:clamp(1.05rem, 1.6vw, 1.25rem); max-width:36ch; margin:0 0 38px; }
-  .azioni { display:flex; gap:12px; flex-wrap:wrap; }
-  .btn { display:inline-flex; align-items:center; gap:10px; padding:13px 22px; border:1px solid var(--line2); font-weight:500; font-size:.95rem; transition:background .25s, border-color .25s, gap .25s; }
-  .btn:hover { border-color:var(--text); gap:14px; }
-  .btn.pieno { background:var(--text); color:var(--bg); border-color:var(--text); }
-  .btn.pieno:hover { background:var(--acc2); border-color:var(--acc2); }
 
   /* Orbita */
   .orbita { position:relative; aspect-ratio:1; width:min(100%, 440px); justify-self:center; }
@@ -128,26 +80,13 @@
   .tag { display:flex; flex-wrap:wrap; gap:6px 14px; }
   .dettagli .nota { font-size:.85rem; margin:18px 0 0; max-width:none; }
 
-  /* Comparsa */
-  .appare { opacity:0; transform:translateY(28px); transition:opacity .9s ease, transform .9s cubic-bezier(.2,.7,.2,1); }
-  .appare.visibile { opacity:1; transform:none; }
-
-  footer { border-top:1px solid var(--line); margin-top:100px; }
-  footer .wrap { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; padding-top:32px; padding-bottom:40px; }
 
   @media (max-width:900px) {
     .hero { grid-template-columns:1fr; min-height:auto; padding-top:56px; }
     .orbita { width:min(70%, 320px); order:-1; }
     .prodotto { grid-template-columns:1fr; }
     .visuale { min-height:240px; border-right:0; border-bottom:1px solid var(--line); }
-    nav ul { gap:18px; }
     .numeri div { padding:24px 16px; }
-  }
-  @media (max-width:520px) { .marchio small, nav .solo-largo { display:none; } }
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation:none !important; transition:none !important; }
-    .appare { opacity:1; transform:none; }
-    html { scroll-behavior:auto; }
   }
 </style>
 </head>
@@ -215,15 +154,12 @@
     return e;
   }
 
-  // Lingua: inglese all'inizio, poi quella scelta dal visitatore
   const TESTI = {
     en: { prodotti: "Products", piattaforme: "Platforms", tecnologie: "Technologies", scopri: "Explore our products",
       soluzioni: "Our solutions", scarica: "Download the demo", visita: "Visit website ↗" },
     it: { prodotti: "Prodotti", piattaforme: "Piattaforme", tecnologie: "Tecnologie", scopri: "Scopri i prodotti",
       soluzioni: "Le nostre soluzioni", scarica: "Scarica la demo", visita: "Visita il sito ↗" },
   };
-  let lingua = "en";
-  try { if (localStorage.getItem("lingua") === "it") lingua = "it"; } catch {} // memoria del browser bloccata: resta l'inglese
   const t = (v) => (v && typeof v === "object" ? v[lingua] : v);
 
   document.title = SITO.marchio + " — " + SITO.firma;
@@ -273,23 +209,16 @@
   }
 
   function mostra() {
-    document.documentElement.lang = lingua;
     document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = TESTI[lingua][e.dataset.t]; });
-    document.querySelectorAll("[data-lingua]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lingua === lingua));
     // Le parole tra *asterischi* nel titolo vengono evidenziate
     $("titolo").replaceChildren(...t(SITO.titolo).split("*").map((pezzo, k) => (k % 2 ? el("em", pezzo) : pezzo)));
     $("sottotitolo").textContent = t(SITO.sottotitolo);
     $("intro-prodotti").textContent = t(SITO.introProdotti);
+    const cambio = $("elenco").children.length > 0; // cambio di lingua: le schede sono già comparse
     $("elenco").replaceChildren(...PROGETTI.map(scheda));
+    if (cambio) document.querySelectorAll(".prodotto").forEach((e) => e.classList.add("visibile"));
   }
-  mostra();
-
-  document.querySelectorAll("[data-lingua]").forEach((b) => b.addEventListener("click", () => {
-    lingua = b.dataset.lingua;
-    try { localStorage.setItem("lingua", lingua); } catch {}
-    mostra();
-    document.querySelectorAll(".prodotto").forEach((e) => e.classList.add("visibile"));
-  }));
+  collegaLingue(mostra);
 
   // Contatori
   const uniche = (campo) => new Set(PROGETTI.flatMap((p) => p[campo] || [])).size;

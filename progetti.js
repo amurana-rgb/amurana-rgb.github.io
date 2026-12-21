@@ -28,9 +28,10 @@ const SITO = {
 //   logo:         immagine nella cartella del sito, es. "immagini/arkamail.png" ("" = prime due lettere del nome)
 //   piattaforme:  usate per il contatore in alto
 //   tag:          tecnologie, usate anche per il contatore
-//   download:     link alla demo ("" = nessun pulsante). Caricala in una Release del repository del sito e usa il
-//                 link con il nome della Release (non "latest": con più prodotti punterebbe alla demo sbagliata)
-//   notaDownload: requisiti e limiti della demo, mostrati sotto il pulsante
+//   download:     pagina di download del prodotto, es. "arkamail.html" ("" = nessun pulsante). Il link al file sta in quella
+//                 pagina: carica la demo in una Release del repository del sito e usa il link con il nome della Release
+//                 (non "latest": con più prodotti punterebbe alla demo sbagliata)
+//   notaDownload: la demo in una frase, mostrata sotto il pulsante
 //   sito:         link a una pagina web del prodotto ("" = nessun pulsante)
 const PROGETTI = [
   {
@@ -50,10 +51,10 @@ const PROGETTI = [
     piattaforme: ["Windows", "macOS"],
     stato: { en: "Demo available", it: "Demo disponibile" },
     logo: "immagini/arkamail.png",
-    download: "https://github.com/amurana-rgb/amurana-rgb.github.io/releases/download/arkamail-demo-0.3.1/ArkaMail-Demo-Setup-0.3.1.exe",
+    download: "arkamail.html",
     notaDownload: {
-      en: "Demo 0.3.1 for Windows, 140 MB. Free for 15 days, up to 2 IMAP accounts with a password. AI assistant, calendar and Google or Microsoft sign-in are not included. The first launch needs an internet connection.",
-      it: "Demo 0.3.1 per Windows, 140 MB. Gratis per 15 giorni, fino a 2 account IMAP con password. Assistente AI, calendario e accesso con Google o Microsoft non sono inclusi. Il primo avvio richiede internet.",
+      en: "Demo for Windows: 15 days free with your own mail and calendar.",
+      it: "Demo per Windows: 15 giorni gratis con la tua posta e il tuo calendario.",
     },
     sito: "https://amurana-rgb.github.io/arkamail/",
   },

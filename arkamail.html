@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  Pagina di download di ArkaMail. Ogni testo c'è due volte, lang="en" e lang="it": si vede solo quello della lingua scelta.
+  NUOVA DEMO WINDOWS: carica l'installer in una nuova Release, poi in fondo (id="windows") cambia link, versione, peso e SHA-256.
+  DEMO MAC: riempi il riquadro id="mac" copiando quello di Windows.
+-->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArkaMail · IMASoft</title>
+<meta name="description" content="ArkaMail Demo for Windows: mail and calendar in one app, free for 15 days. Guide for Gmail and download.">
+<link rel="icon" href="immagini/imasoft.svg" type="image/svg+xml">
+<link rel="stylesheet" href="stile.css">
+<script src="comune.js"></script>
+<style>
+  html[lang="en"] main [lang="it"], html[lang="it"] main [lang="en"],
+  html[lang="en"] .voci [lang="it"], html[lang="it"] .voci [lang="en"] { display:none; }
+  main a:not(.btn) { text-decoration:underline; text-underline-offset:3px; text-decoration-color:var(--dim); overflow-wrap:anywhere; }
+  main a:not(.btn):hover { text-decoration-color:currentColor; }
+  h1, h2, h3 { font-weight:600; line-height:1.08; text-wrap:balance; margin:0; }
+  h2 { font-size:clamp(1.9rem, 3.8vw, 3rem); letter-spacing:-.035em; }
+  h3 { font-size:1.2rem; letter-spacing:-.01em; line-height:1.3; }
+  p { margin:0; text-wrap:pretty; }
+  .grigio { color:var(--muted); }
+  section { padding-top:clamp(80px, 11vw, 140px); scroll-margin-top:0; }
+  .intro { color:var(--muted); font-size:1.1rem; max-width:58ch; margin-top:18px; }
+  .schermo { display:block; width:100%; height:auto; border:1px solid var(--line2); border-radius:10px; box-shadow:0 40px 90px rgba(0,0,0,.55); }
+
+  /* Apertura: il programma vero, grande */
+  .apertura { padding-top:clamp(44px, 7vw, 88px); }
+  .apertura .testo { display:grid; grid-template-columns:auto 1fr; gap:clamp(20px, 3.4vw, 44px); align-items:start; margin-bottom:clamp(40px, 6vw, 72px); }
+  .apertura .testo img { width:clamp(64px, 9vw, 116px); }
+  h1 { font-size:clamp(2.5rem, 6vw, 5rem); letter-spacing:-.045em; line-height:1; }
+  .apertura p { color:var(--muted); font-size:clamp(1.05rem, 1.6vw, 1.25rem); max-width:52ch; margin:22px 0 30px; }
+
+  /* Cosa si può provare */
+  .prova { display:grid; grid-template-columns:.8fr 1.2fr; gap:clamp(32px, 5vw, 72px); align-items:start; }
+  .elenco { list-style:none; margin:32px 0 0; padding:0; }
+  .elenco li { padding:13px 0; border-top:1px solid var(--line); }
+  .limiti { margin-top:28px; padding:18px 20px; border-left:3px solid var(--arancio); background:var(--panel); max-width:62ch; }
+
+  /* Versione completa */
+  .ai { display:grid; grid-template-columns:1.1fr .9fr; gap:clamp(28px, 5vw, 64px); align-items:center; margin-top:48px; }
+  .ai h3 { font-size:clamp(1.4rem, 2.4vw, 1.9rem); letter-spacing:-.025em; }
+  .ai p { color:var(--muted); margin-top:14px; max-width:52ch; }
+  .funzioni { display:grid; grid-template-columns:repeat(3, 1fr); gap:44px clamp(28px, 4vw, 56px); margin-top:64px; }
+  .funzioni > div { border-top:2px solid var(--c); padding-top:18px; }
+  .funzioni p { color:var(--muted); margin-top:8px; }
+
+  /* Guida */
+  .gmail { margin-top:48px; border:1px solid var(--line2); background:var(--panel); padding:clamp(24px, 4vw, 52px); }
+  .gmail > p { color:var(--muted); margin-top:12px; max-width:66ch; }
+  .passi { list-style:none; counter-reset:passo; margin:34px 0 0; padding:0; }
+  .passi li { counter-increment:passo; display:grid; grid-template-columns:54px 1fr; padding:20px 0; border-top:1px solid var(--line); }
+  .passi li::before { content:counter(passo); font-size:1.7rem; font-weight:600; line-height:1.15; color:var(--c, var(--blu)); }
+  .passi li:nth-child(4n+2) { --c:var(--verde); } .passi li:nth-child(4n+3) { --c:var(--arancio); } .passi li:nth-child(4n) { --c:var(--rosso); }
+  .passi p { color:var(--muted); margin-top:4px; max-width:64ch; }
+  .due { display:grid; grid-template-columns:1fr 1fr; gap:36px clamp(28px, 4vw, 56px); margin-top:44px; }
+  .due p { color:var(--muted); margin-top:8px; max-width:56ch; }
+  .gmail .due { margin-top:14px; padding-top:28px; border-top:1px solid var(--line); }
+
+  /* Download */
+  .piattaforme { display:grid; grid-template-columns:1.5fr 1fr; gap:24px; margin-top:40px; }
+  .piattaforme > div { border:1px solid var(--line2); background:var(--panel); padding:clamp(24px, 3.4vw, 44px); }
+  .piattaforme h3 { font-size:1.7rem; letter-spacing:-.025em; }
+  .piattaforme .btn { margin:26px 0; }
+  .piattaforme #mac { background:none; border-style:dashed; }
+  .impronta { font:.78rem/1.6 var(--mono); color:var(--muted); overflow-wrap:anywhere; margin-top:14px; }
+
+  @media (max-width:900px) {
+    .prova, .ai, .due, .piattaforme { grid-template-columns:1fr; }
+    .funzioni { grid-template-columns:1fr 1fr; }
+    /* Sul telefono la finestra intera sarebbe illeggibile: se ne vede la parte con le email */
+    .apertura .schermo { aspect-ratio:1/1; object-fit:cover; object-position:36% 0; }
+  }
+  @media (max-width:600px) {
+    .funzioni, .apertura .testo { grid-template-columns:1fr; }
+    .passi li { grid-template-columns:38px 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="marchio" href="index.html"><b><img src="immagini/imasoft.svg" alt="">IMASoft</b><small>by arkantos84</small></a>
+    <ul>
+      <li class="voci solo-largo"><a href="index.html#prodotti"><span lang="en">Products</span><span lang="it">Prodotti</span></a></li>
+      <li class="voci"><a href="#guida"><span lang="en">Guide</span><span lang="it">Guida</span></a></li>
+      <li class="lingue" role="group" aria-label="Language / Lingua">
+        <button type="button" data-lingua="en" lang="en" aria-label="English">EN</button>
+        <button type="button" data-lingua="it" lang="it" aria-label="Italiano">IT</button>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+
+<header class="wrap apertura">
+  <div class="testo">
+    <img src="immagini/arkamail.png" alt="">
+    <div>
+      <h1><span lang="en">ArkaMail puts your mail and calendar in one window</span><span lang="it">ArkaMail riunisce posta e calendario in una finestra</span></h1>
+      <p lang="en">A desktop app that keeps your messages on your own computer. Try the demo for 15 days with your real mailbox: it never deletes an email for good.</p>
+      <p lang="it">Un programma per computer che tiene i messaggi sul tuo PC. Prova la demo per 15 giorni con la tua posta vera: non elimina mai un’email per sempre.</p>
+      <div class="azioni">
+        <a class="btn pieno" href="#guida"><span lang="en">Read the guide, then download</span><span lang="it">Leggi la guida e poi scarica</span></a>
+        <a class="btn" href="#completa"><span lang="en">See the full version</span><span lang="it">Scopri la versione completa</span></a>
+      </div>
+    </div>
+  </div>
+  <img class="schermo" lang="en" src="immagini/arkamail/posta-en.webp" width="1500" height="950" alt="ArkaMail Demo: messages from two accounts in one inbox, with the selected email open beside the list">
+  <img class="schermo" lang="it" src="immagini/arkamail/posta-it.webp" width="1500" height="950" alt="ArkaMail Demo: i messaggi di due account in un’unica posta in arrivo, con l’email scelta aperta accanto all’elenco">
+</header>
+
+<section>
+  <div class="wrap prova">
+    <div>
+      <h2><span lang="en">New in the demo: your calendar</span><span lang="it">Novità della demo: il tuo calendario</span></h2>
+      <p class="intro" lang="en">With Gmail and iCloud, the password that connects your mail can bring in the calendar too. This is what you can try:</p>
+      <p class="intro" lang="it">Con Gmail e iCloud, la password che collega la posta può portare anche il calendario. Ecco cosa puoi provare:</p>
+      <ul class="elenco" lang="en">
+        <li>2 mailboxes, together in one inbox</li>
+        <li>2 calendar accounts, by day, week, month or agenda</li>
+        <li>Conversations, instant search and coloured categories</li>
+        <li>Snooze, send later and undo send</li>
+        <li>Rules, templates and a signature for each account</li>
+        <li>Blocked trackers and warnings on suspicious emails</li>
+        <li>9 colour themes, light or dark</li>
+      </ul>
+      <ul class="elenco" lang="it">
+        <li>2 caselle di posta, insieme in un’unica posta in arrivo</li>
+        <li>2 account calendario, per giorno, settimana, mese o agenda</li>
+        <li>Conversazioni, ricerca istantanea e categorie colorate</li>
+        <li>Posticipa, invio programmato e annulla invio</li>
+        <li>Regole, modelli e una firma per ogni account</li>
+        <li>Tracker bloccati e avvisi sulle email sospette</li>
+        <li>9 temi di colore, chiari o scuri</li>
+      </ul>
+    </div>
+    <div>
+      <img class="schermo" lang="en" loading="lazy" src="immagini/arkamail/calendario-en.webp" width="1500" height="950" alt="ArkaMail Demo: the calendar, with a week of personal, family and work events">
+      <img class="schermo" lang="it" loading="lazy" src="immagini/arkamail/calendario-it.webp" width="1500" height="950" alt="ArkaMail Demo: il calendario, con una settimana di impegni personali, di famiglia e di lavoro">
+      <p class="limiti" lang="en">The demo is careful with your data. Deleted emails stay in the Trash, and the events you already had can only be read: you can change or delete only those you create in the demo.</p>
+      <p class="limiti" lang="it">La demo è prudente con i tuoi dati. Le email eliminate restano nel Cestino e gli appuntamenti che avevi già si possono solo leggere: puoi modificare o eliminare solo quelli creati nella demo.</p>
+    </div>
+  </div>
+</section>
+
+<section id="completa">
+  <div class="wrap">
+    <h2><span lang="en">What the full version adds</span><span lang="it">Cosa aggiunge la versione completa</span></h2>
+    <p class="intro" lang="en">Everything in the demo, with no 15-day limit and no limit of two accounts, plus the features below.</p>
+    <p class="intro" lang="it">Tutto quello che c’è nella demo, senza il limite di 15 giorni né quello di due account, più le funzioni qui sotto.</p>
+
+    <div class="ai">
+      <div>
+        <img class="schermo" lang="en" loading="lazy" src="immagini/arkamail/ai-en.webp" width="898" height="495" alt="Full version: the AI tab while writing a message, with its nine functions">
+        <img class="schermo" lang="it" loading="lazy" src="immagini/arkamail/ai-it.webp" width="898" height="495" alt="Versione completa: la scheda AI mentre scrivi un messaggio, con le sue nove funzioni">
+      </div>
+      <div>
+        <h3><span lang="en">An AI assistant where you write and read</span><span lang="it">Un assistente AI dove scrivi e dove leggi</span></h3>
+        <p lang="en">It drafts, corrects, shortens and translates, and can write in your own style. It sums up long conversations, suggests replies, and finds emails when you describe them in plain words.</p>
+        <p lang="it">Scrive bozze, corregge, accorcia e traduce, anche con il tuo stile. Riassume le conversazioni lunghe, suggerisce le risposte e trova le email descritte a parole tue.</p>
+        <p lang="en">You choose the service and use your own key: Claude, ChatGPT (OpenAI), Gemini, or Ollama, which runs on your PC so that no text leaves it.</p>
+        <p lang="it">Il servizio lo scegli tu, con la tua chiave: Claude, ChatGPT (OpenAI), Gemini oppure Ollama, che lavora sul tuo PC senza far uscire i testi.</p>
+      </div>
+    </div>
+
+    <div class="funzioni">
+      <div style="--c:var(--blu)">
+        <h3><span lang="en">Google in one click</span><span lang="it">Google con un clic</span></h3>
+        <p lang="en">Sign in on Google’s own page, with no app password. Gmail, Calendar, Contacts and Tasks arrive together, and you can add a Meet call to an event.</p>
+        <p lang="it">Accedi dalla pagina di Google, senza password per le app. Gmail, Calendar, Contatti e Tasks arrivano insieme e puoi aggiungere una riunione Meet a un evento.</p>
+      </div>
+      <div style="--c:var(--verde)">
+        <h3><span lang="en">Outlook.com and Microsoft 365</span><span lang="it">Outlook.com e Microsoft 365</span></h3>
+        <p lang="en">Mail, calendar, contacts and Microsoft To Do, with Teams meetings in your events.</p>
+        <p lang="it">Posta, calendario, contatti e Microsoft To Do, con le riunioni Teams nei tuoi eventi.</p>
+      </div>
+      <div style="--c:var(--arancio)">
+        <h3><span lang="en">Encrypted and signed email</span><span lang="it">Email cifrate e firmate</span></h3>
+        <p lang="en">OpenPGP and S/MIME: sign, encrypt and check signatures while you write and read.</p>
+        <p lang="it">OpenPGP e S/MIME: firmi, cifri e verifichi le firme mentre scrivi e leggi.</p>
+      </div>
+      <div style="--c:var(--rosso)">
+        <h3><span lang="en">Bring your old mail with you</span><span lang="it">Porta con te la vecchia posta</span></h3>
+        <p lang="en">Import from eM Client, from Outlook files (PST, OST) and from MBOX and EML files, such as those exported by Thunderbird.</p>
+        <p lang="it">Importa da eM Client, dai file di Outlook (PST, OST) e dai file MBOX ed EML, come quelli esportati da Thunderbird.</p>
+      </div>
+      <div style="--c:var(--blu)">
+        <h3><span lang="en">Automatic backup</span><span lang="it">Backup automatico</span></h3>
+        <p lang="en">Mail and settings copied to a folder of your choice every few days, and restored when you need them.</p>
+        <p lang="it">Posta e impostazioni copiate in una cartella a tua scelta ogni tot giorni, da ripristinare quando serve.</p>
+      </div>
+      <div style="--c:var(--verde)">
+        <h3><span lang="en">Your AI apps can search your mail</span><span lang="it">Le tue app di AI cercano nella posta</span></h3>
+        <p lang="en">Claude, ChatGPT for desktop and others can search and read the mailboxes you allow. They cannot send, move or delete anything, and it is off until you turn it on.</p>
+        <p lang="it">Claude, ChatGPT per computer e altre possono cercare e leggere nelle caselle che permetti. Non possono inviare, spostare o eliminare nulla, ed è spento finché non lo attivi.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="guida">
+  <div class="wrap">
+    <h2><span lang="en">Read this before you download</span><span lang="it">Da leggere prima di scaricare</span></h2>
+    <p class="intro" lang="en">If you use Gmail, prepare an app password first: it takes a couple of minutes, and your usual password will not work.</p>
+    <p class="intro" lang="it">Se usi Gmail, prepara prima una password per le app: bastano un paio di minuti e la tua password di sempre non funzionerebbe.</p>
+
+    <div class="gmail">
+      <h3 style="font-size:1.6rem"><span lang="en">Connect Gmail</span><span lang="it">Collegare Gmail</span></h3>
+      <p lang="en">An app password is a 16-character code that Google creates for a single app. You can remove it whenever you like, without changing your Google password.</p>
+      <p lang="it">Una password per le app è un codice di 16 caratteri che Google crea per un solo programma. Puoi rimuoverla quando vuoi, senza cambiare la password di Google.</p>
+      <ol class="passi" lang="en">
+        <li><div><h3>Turn on 2-Step Verification</h3><p>Google offers app passwords only when it is on. You find it in your <a href="https://myaccount.google.com/security" target="_blank" rel="noopener">Google Account, under Security</a>.</p></div></li>
+        <li><div><h3>Create the app password</h3><p>Open <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">myaccount.google.com/apppasswords</a>, type a name such as “ArkaMail” and create it. Copy the code straight away: Google shows it only once.</p></div></li>
+        <li><div><h3>Add your account in ArkaMail Demo</h3><p>Enter your name and Gmail address, then press Continue. Paste the code in the password field, with or without spaces.</p></div></li>
+        <li><div><h3>Keep the calendar switched on</h3><p>Leave “Also sync” on if you want your Google calendar too: the same code works for both. Then press “Check and add”.</p></div></li>
+      </ol>
+      <ol class="passi" lang="it">
+        <li><div><h3>Attiva la verifica in due passaggi</h3><p>Google offre le password per le app solo quando è attiva. La trovi nel tuo <a href="https://myaccount.google.com/security" target="_blank" rel="noopener">Account Google, alla voce Sicurezza</a>.</p></div></li>
+        <li><div><h3>Crea la password per le app</h3><p>Apri <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">myaccount.google.com/apppasswords</a>, scrivi un nome, per esempio “ArkaMail”, e creala. Copia subito il codice: Google lo mostra una volta sola.</p></div></li>
+        <li><div><h3>Aggiungi l’account in ArkaMail Demo</h3><p>Scrivi il tuo nome e l’indirizzo Gmail e premi Continua. Incolla il codice nel campo della password, con o senza spazi.</p></div></li>
+        <li><div><h3>Lascia attivo il calendario</h3><p>Lascia acceso “Sincronizza anche” se vuoi anche il calendario di Google: vale lo stesso codice. Poi premi “Verifica e aggiungi”.</p></div></li>
+      </ol>
+      <div class="due">
+        <div lang="en"><h3>Google says the option is not available?</h3><p>It happens with work and school accounts, with Advanced Protection, and when 2-Step Verification uses only security keys. In these cases the demo cannot connect to Gmail.</p></div>
+        <div lang="it"><h3>Google dice che l’opzione non è disponibile?</h3><p>Succede con gli account di lavoro o della scuola, con la protezione avanzata e quando la verifica in due passaggi usa solo i token di sicurezza. In questi casi la demo non può collegarsi a Gmail.</p></div>
+        <div lang="en"><h3>When you finish the trial</h3><p>Remove the app password from the same Google page. Google also cancels it by itself if you change your Google password: in that case, create a new one. Google recommends signing in with Google where possible, and the full version does.</p></div>
+        <div lang="it"><h3>Quando finisci la prova</h3><p>Rimuovi la password per le app dalla stessa pagina di Google. Google la annulla da solo anche se cambi la password dell’account: in quel caso creane una nuova. Google consiglia, dove si può, l’accesso con Google: la versione completa lo usa.</p></div>
+      </div>
+    </div>
+
+    <div class="due">
+      <div lang="en"><h3>iCloud</h3><p>It also needs an app-specific password: create it on <a href="https://account.apple.com" target="_blank" rel="noopener">account.apple.com</a>, under Sign-In and Security.</p></div>
+      <div lang="it"><h3>iCloud</h3><p>Anche qui serve una password specifica per le app: si crea su <a href="https://account.apple.com" target="_blank" rel="noopener">account.apple.com</a>, in Accesso e sicurezza.</p></div>
+      <div lang="en"><h3>Outlook.com, Hotmail and Microsoft 365</h3><p>They need the Microsoft sign-in, which is only in the full version: the demo cannot connect them.</p></div>
+      <div lang="it"><h3>Outlook.com, Hotmail e Microsoft 365</h3><p>Richiedono l’accesso con Microsoft, che c’è solo nella versione completa: la demo non può collegarli.</p></div>
+      <div lang="en"><h3>Libero, Aruba and other providers</h3><p>Your address and password are usually enough: ArkaMail looks up the server settings by itself, and you can also enter them by hand.</p></div>
+      <div lang="it"><h3>Libero, Aruba e altri servizi</h3><p>Di solito bastano indirizzo e password: ArkaMail cerca da solo le impostazioni del server e puoi anche inserirle a mano.</p></div>
+      <div lang="en"><h3>The first launch</h3><p>You need an internet connection. To count the 15 days, the demo sends our server a code that identifies the PC, without your name, address or emails. <a href="https://amurana-rgb.github.io/arkamail/privacy.html" target="_blank" rel="noopener">Privacy policy (in Italian)</a></p></div>
+      <div lang="it"><h3>Il primo avvio</h3><p>Serve una connessione a internet. Per contare i 15 giorni, la demo invia al nostro server un codice che identifica il PC, senza nome, indirizzo o email. <a href="https://amurana-rgb.github.io/arkamail/privacy.html" target="_blank" rel="noopener">Informativa sulla privacy</a></p></div>
+    </div>
+  </div>
+</section>
+
+<section id="scarica">
+  <div class="wrap">
+    <h2><span lang="en">Download ArkaMail Demo</span><span lang="it">Scarica ArkaMail Demo</span></h2>
+    <div class="piattaforme">
+      <div id="windows">
+        <h3>Windows</h3>
+        <p class="grigio" lang="en">Windows 10 or 11, 64-bit. Version 0.3.1 of 21 December 2026, 140 MB.</p>
+        <p class="grigio" lang="it">Windows 10 o 11, 64 bit. Versione 0.3.1 del 21 dicembre 2026, 140 MB.</p>
+        <a class="btn pieno" href="https://github.com/amurana-rgb/amurana-rgb.github.io/releases/download/arkamail-demo-0.3.1-2/ArkaMail-Demo-Setup-0.3.1.exe"><span lang="en">Download for Windows</span><span lang="it">Scarica per Windows</span></a>
+        <p class="grigio" lang="en">The installer is not digitally signed, so Windows may show “Windows protected your PC”. If you downloaded it from this page, choose More info, then Run anyway.</p>
+        <p class="grigio" lang="it">L’installer non ha una firma digitale, quindi Windows può mostrare “PC protetto da Windows”. Se l’hai scaricato da questa pagina, scegli Ulteriori informazioni e poi Esegui comunque.</p>
+        <p class="impronta">SHA-256 d4350d0c59ba62f676aed306a3d9585e81f4b4fd24abd90b1f0b34ac16672419</p>
+      </div>
+      <div id="mac">
+        <h3>Mac</h3>
+        <p class="grigio" lang="en">The demo for Mac is not ready yet. When it is, you will find it here.</p>
+        <p class="grigio" lang="it">La demo per Mac non è ancora pronta. Quando lo sarà, la troverai qui.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="mono">© 2026 IMASoft · by arkantos84</span>
+    <a class="mono" href="https://github.com/amurana-rgb">GitHub ↗</a>
+  </div>
+</footer>
+
+<script>
+  collegaLingue(() => {});
+</script>
+</body>
+</html>
