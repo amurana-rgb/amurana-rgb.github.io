@@ -25,7 +25,20 @@
   .grigio { color:var(--muted); }
   section { padding-top:clamp(80px, 11vw, 140px); scroll-margin-top:0; }
   .intro { color:var(--muted); font-size:1.1rem; max-width:58ch; margin-top:18px; }
-  .schermo { display:block; width:100%; height:auto; border:1px solid var(--line2); border-radius:10px; box-shadow:0 40px 90px rgba(0,0,0,.55); }
+  /* Schermate senza cornice: sfumano nel fondo, come nelle pubblicità dei telefoni */
+  .schermo, .finestra, .ritaglio { --giu:80%;
+    -webkit-mask-image:linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 4%, #000 var(--giu), transparent);
+    mask-image:linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 4%, #000 var(--giu), transparent);
+    -webkit-mask-composite:source-in; mask-composite:intersect; }
+  .schermo { display:block; width:100%; height:auto; border-radius:18px; }
+  /* Alone nei quattro colori del marchio, dietro le schermate */
+  .inclina, .alone { position:relative; isolation:isolate; }
+  .inclina::before, .alone::before { content:""; position:absolute; inset:-4% 1% 8%; z-index:-1; pointer-events:none; filter:blur(clamp(50px, 8vw, 120px)); opacity:.42;
+    background:radial-gradient(closest-side at 22% 30%, var(--blu), transparent), radial-gradient(closest-side at 78% 28%, var(--arancio), transparent),
+      radial-gradient(closest-side at 70% 80%, var(--rosso), transparent), radial-gradient(closest-side at 28% 78%, var(--verde), transparent); }
+  /* Più larghe del testo, fino quasi ai bordi della finestra */
+  .apertura .inclina, .meteo .inclina, .altro { position:relative; width:min(1560px, 100vw - 32px); left:50%; translate:-50% 0; }
+  .apertura .inclina, .meteo .inclina { overflow-x:clip; } /* inclinate in prospettiva sarebbero più larghe della pagina */
 
   /* Apertura: il programma vero, grande */
   .apertura { padding-top:clamp(44px, 7vw, 88px); }
@@ -35,7 +48,7 @@
   .apertura p { color:var(--muted); font-size:clamp(1.05rem, 1.6vw, 1.25rem); max-width:52ch; margin:22px 0 30px; }
 
   /* Cosa si può provare */
-  .prova { display:grid; grid-template-columns:.8fr 1.2fr; gap:clamp(32px, 5vw, 72px); align-items:start; }
+  .prova { display:grid; grid-template-columns:.7fr 1.3fr; gap:clamp(32px, 5vw, 72px); align-items:start; }
   .elenco { list-style:none; margin:32px 0 0; padding:0; }
   .elenco li { padding:13px 0; border-top:1px solid var(--line); }
   .limiti { margin-top:28px; padding:18px 20px; border-left:3px solid var(--arancio); background:var(--panel); max-width:62ch; }
@@ -43,22 +56,22 @@
   /* Versione completa: scene che avanzano con lo scorrimento */
   .grande { font-size:clamp(2.3rem, 5.4vw, 4.4rem); letter-spacing:-.045em; line-height:1.02; max-width:17ch; }
   .inclina { perspective:1400px; }
-  .inclina .schermo { transform-origin:50% 0; transform:rotateX(calc((1 - var(--k, 1)) * 32deg)) scale(calc(.86 + var(--k, 1) * .14)); }
+  .inclina .schermo { --giu:72%; transform-origin:50% 0; transform:rotateX(calc((1 - var(--k, 1)) * 32deg)) scale(calc(.86 + var(--k, 1) * .14)); }
   .scena { height:calc(100vh + var(--n, 1) * 62vh); margin-top:clamp(40px, 6vw, 90px); }
-  .palco { position:sticky; top:64px; height:calc(100vh - 64px); height:calc(100svh - 64px); max-width:1480px; margin:0 auto; padding:0 var(--pad);
-    display:grid; grid-template-columns:minmax(270px, .8fr) 2fr; gap:clamp(28px, 4vw, 64px); align-items:center; }
-  .specchio .palco { grid-template-columns:2fr minmax(270px, .8fr); }
+  .palco { position:sticky; top:64px; height:calc(100vh - 64px); height:calc(100svh - 64px); max-width:1720px; margin:0 auto; padding:0 var(--pad);
+    display:grid; grid-template-columns:minmax(250px, .62fr) 2.4fr; gap:clamp(28px, 4vw, 64px); align-items:center; }
+  .specchio .palco { grid-template-columns:2.4fr minmax(250px, .62fr); }
   .specchio .testi { order:1; }
   .testi { position:relative; z-index:1; } /* sopra l'ombra della finestra */
   .testi h2 { font-size:clamp(1.8rem, 2.9vw, 2.8rem); }
   .testi ol { list-style:none; margin:30px 0 0; padding:0; }
-  .testi li { padding:0 0 20px 20px; border-left:2px solid var(--line2); opacity:.55; transition:opacity .3s, border-color .3s; }
+  .testi li { padding:0 0 20px 20px; border-left:2px solid var(--line2); opacity:.55; transition:opacity .6s ease, border-color .6s ease; }
   .testi li:last-child { padding-bottom:0; }
   .testi li.attivo { opacity:1; border-color:var(--arancio); }
   .testi li p { color:var(--muted); margin-top:4px; }
-  .finestra { position:relative; overflow:hidden; aspect-ratio:1360/860; border:1px solid var(--line2); border-radius:12px; background:#1f2023; box-shadow:0 40px 100px rgba(0,0,0,.6); }
+  .finestra { position:relative; overflow:hidden; aspect-ratio:1360/860; border-radius:18px; background:#1f2023; --giu:86%; }
   .rullo { position:absolute; top:0; left:0; height:100%; aspect-ratio:1360/860; transform-origin:0 0; will-change:transform; }
-  .rullo img { position:absolute; inset:0; width:100%; height:100%; }
+  .rullo img { position:absolute; inset:0; width:100%; height:100%; will-change:opacity, clip-path; }
   .meteo { padding-top:clamp(80px, 11vw, 150px); }
   .meteo .inclina { margin-top:48px; }
   .altro { display:grid; grid-template-columns:1fr 1fr; gap:64px clamp(20px, 2.6vw, 36px); margin-top:clamp(80px, 11vw, 150px); }
@@ -68,7 +81,7 @@
   .altro h3 { margin-top:20px; }
   .altro p { color:var(--muted); margin-top:6px; }
   /* L'immagine è più alta del riquadro e scorre un po' più piano della pagina */
-  .ritaglio { overflow:hidden; aspect-ratio:1.55; border:1px solid var(--line2); border-radius:10px; background:#2a2c33; }
+  .ritaglio { overflow:hidden; aspect-ratio:1.55; border-radius:16px; background:#2a2c33; --giu:78%; }
   .ritaglio img { display:block; width:100%; height:auto; transform:translateY(calc((var(--k, 1) - 1) * 6%)); }
   .nota { color:var(--muted); font-size:.9rem; max-width:88ch; margin-top:56px; }
 
@@ -135,9 +148,9 @@
   <div class="testo">
     <img src="immagini/arkamail.png" alt="">
     <div>
-      <h1><span lang="en">ArkaMail puts your mail and calendar in one window</span><span lang="it">ArkaMail riunisce posta e calendario in una finestra</span></h1>
-      <p lang="en">A desktop app that keeps your messages on your own computer. Try the demo for 15 days with your real mailbox: it never deletes an email for good.</p>
-      <p lang="it">Un programma per computer che tiene i messaggi sul tuo PC. Prova la demo per 15 giorni con la tua posta vera: non elimina mai un’email per sempre.</p>
+      <h1><span lang="en">ArkaMail: an integrated solution in a single application</span><span lang="it">ArkaMail: soluzione integrata in un’unica applicazione</span></h1>
+      <p lang="en">Mail, calendar and contacts in one desktop workspace, with your data stored on your own computer. Evaluate the demo for 15 days with your real mailbox, risk-free: no email is ever permanently deleted.</p>
+      <p lang="it">Posta, calendario e contatti in un unico ambiente desktop, con i dati archiviati sul tuo computer. Valuta la demo per 15 giorni con la tua casella reale, in totale sicurezza: nessuna email viene mai eliminata definitivamente.</p>
       <div class="azioni">
         <a class="btn pieno" href="#guida"><span lang="en">Read the guide, then download</span><span lang="it">Leggi la guida e poi scarica</span></a>
         <a class="btn" href="#completa"><span lang="en">See the full version</span><span lang="it">Scopri la versione completa</span></a>
@@ -179,7 +192,7 @@
           </li>
         </ol>
       </div>
-      <div class="finestra"><div class="rullo"></div></div>
+      <div class="alone"><div class="finestra"><div class="rullo"></div></div></div>
     </div>
   </div>
 
@@ -206,7 +219,7 @@
           </li>
         </ol>
       </div>
-      <div class="finestra"><div class="rullo"></div></div>
+      <div class="alone"><div class="finestra"><div class="rullo"></div></div></div>
     </div>
   </div>
 
@@ -225,7 +238,7 @@
           </li>
         </ol>
       </div>
-      <div class="finestra"><div class="rullo"></div></div>
+      <div class="alone"><div class="finestra"><div class="rullo"></div></div></div>
     </div>
   </div>
 
@@ -240,7 +253,7 @@
           </li>
         </ol>
       </div>
-      <div class="finestra"><div class="rullo"></div></div>
+      <div class="alone"><div class="finestra"><div class="rullo"></div></div></div>
     </div>
   </div>
 
@@ -406,17 +419,18 @@
       fuochi: (e.dataset.fuoco || nomi.map(() => "50,50,1").join(" ")).split(" ").map((f) => f.split(",").map(Number)) };
   });
 
-  function scorri() {
-    const alto = innerHeight;
+  // ritardo = quanto l'animazione è ancora indietro rispetto alla pagina (vedi segui)
+  function scorri(ritardo = 0) {
+    const alto = innerHeight, sotto = (e) => e.getBoundingClientRect().top + ritardo;
     // Finestre che si raddrizzano e ritagli che scorrono: --k va da 0 (appena entrati) a 1
     if (!calmo) for (const e of document.querySelectorAll(".inclina, .ritaglio")) {
-      const r = e.getBoundingClientRect();
-      if (r.top < alto && r.bottom > 0) e.style.setProperty("--k", dolce(limita((alto - r.top) / (e.className === "ritaglio" ? alto + r.height : alto * 0.8), 0, 1)).toFixed(4));
+      const top = sotto(e), h = e.offsetHeight;
+      if (top < alto && top + h > 0) e.style.setProperty("--k", dolce(limita((alto - top) / (e.classList.contains("ritaglio") ? alto + h : alto * 0.8), 0, 1)).toFixed(4));
     }
     for (const s of scene) {
-      const r = s.e.getBoundingClientRect();
-      if (r.top > alto * 1.5 || r.bottom < -alto * 0.5) continue;
-      const n = s.nomi.length, t = limita(-(r.top - 64) / (r.height - alto + 64), 0, 0.9999) * n, i = Math.floor(t);
+      const top = sotto(s.e), h = s.e.offsetHeight;
+      if (top > alto * 1.5 || top + h < -alto * 0.5) continue;
+      const n = s.nomi.length, t = limita(-(top - 64) / (h - alto + 64), 0, 0.9999) * n, i = Math.floor(t);
       // Ogni passo: prima il cambio, poi la foto resta ferma il tempo di leggere. Con "riduci movimento" il cambio è netto.
       const k = i === 0 || calmo ? 1 : dolce(limita((t - i) / (s.tendina ? 0.75 : 0.45), 0, 1));
       const largo = (100 * s.rullo.parentElement.clientWidth) / s.rullo.offsetWidth; // meno di 100 sul telefono, dove se ne vede solo una parte
@@ -433,8 +447,15 @@
       s.voci.forEach((v, j) => v.classList.toggle("attivo", j === Math.min(i, s.voci.length - 1)));
     }
   }
-  let atteso = false;
-  const chiedi = () => { if (!atteso) { atteso = true; requestAnimationFrame(() => { atteso = false; scorri(); }); } };
+  // L'animazione insegue la pagina invece di saltare a ogni scatto della rotellina; con "riduci movimento" la segue subito.
+  let liscio = scrollY, prima = 0, atteso = false;
+  function segui(ora) {
+    const vero = scrollY, dt = prima ? Math.min(ora - prima, 64) : 16.7;
+    liscio = calmo || Math.abs(vero - liscio) < 0.5 ? vero : liscio + (vero - liscio) * (1 - Math.pow(0.88, dt / 16.7));
+    scorri(vero - liscio);
+    if (liscio !== vero) { prima = ora; requestAnimationFrame(segui); } else { prima = 0; atteso = false; }
+  }
+  const chiedi = () => { if (!atteso) { atteso = true; requestAnimationFrame(segui); } };
   addEventListener("scroll", chiedi, { passive: true });
   addEventListener("resize", chiedi);
 
