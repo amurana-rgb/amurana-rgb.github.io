@@ -465,7 +465,9 @@
     });
     // Anche il calendario e le schede si fermano al centro dello schermo, invece di volare via
     for (const e of document.querySelectorAll(".meteo .inclina, .altro > div")) { const r = e.getBoundingClientRect(); g.push([Math.round(r.top + y0 + r.height / 2 - alto / 2)]); }
-    return g;
+    // e ogni sezione comincia con una sosta: una ditata non le attraversa
+    for (const e of document.querySelectorAll("#completa, #prova, #guida, #scarica")) g.push([Math.round(e.getBoundingClientRect().top + y0)]);
+    return g.sort((a, b) => a[0] - b[0]);
   }
   // La sosta verso cui andare, o null se qui il gesto deve far scorrere la pagina normalmente
   function meta(verso) {
@@ -483,13 +485,19 @@
   function vai(m) { fermo = performance.now() + 350; scrollTo({ top: m.y, behavior: m.scena || calmo ? "instant" : "smooth" }); }
 
   // Rotellina e trackpad: una ditata manda tanti eventi, e l'inerzia altri ancora, sempre più piccoli.
-  // Una ditata nuova si riconosce da una pausa, o da una ripresa di velocità quando la precedente stava già rallentando
-  // (all'inizio di ogni ditata la velocità cresce: quella non conta). Ognuna sfoglia una foto sola.
-  let gesto = { usato: false, picco: 0 }, ultimoT = 0, ultimoD = 0;
+  // Una ditata nuova si riconosce da una pausa del dito, o da una ripresa di velocità: l'inerzia rallenta sempre, quindi se gli
+  // ultimi tre eventi sono tutti sopra la media di prima è ripartito il dito (un valore a scatti da solo non basta).
+  // Ognuna sfoglia una foto sola. Soglie tarate su ditate simulate, anche irregolari e con il computer che rallenta.
+  let gesto = { usato: false, inizio: 0 }, ultimoT = 0, storia = [];
+  const media = (a) => a.reduce((s, v) => s + v, 0) / (a.length || 1);
   addEventListener("wheel", (e) => {
     const ora = performance.now(), d = Math.abs(e.deltaY);
-    if (ora - ultimoT > 160 || (d > 10 && d > ultimoD * 2 && ultimoD < gesto.picco / 2)) gesto = { usato: false, picco: 0 };
-    ultimoT = ora; ultimoD = d; gesto.picco = Math.max(gesto.picco, d);
+    const pausa = ora - ultimoT, vecchio = ora - gesto.inizio > 350;
+    if (pausa > 120) storia = [];
+    storia.push(d); if (storia.length > 24) storia.shift();
+    const ripresa = Math.min(...storia.slice(-3)), precedenti = media(storia.slice(0, -3));
+    if ((pausa > 120 && vecchio) || pausa > 250 || (vecchio && storia.length === 24 && ripresa > 8 && ripresa > precedenti * 1.3)) { gesto = { usato: false, inizio: ora }; storia = storia.slice(-3); }
+    ultimoT = ora;
     if (gesto.usato) return e.preventDefault();
     const m = d ? meta(Math.sign(e.deltaY)) : null;
     if (!m) return;
@@ -533,7 +541,8 @@
     if (ora < libero) return;
     assesta();
     if (ora < fermo || dito) return;
-    for (const soste of gruppi()) {
+    const g = gruppi();
+    for (const soste of y > da ? g : g.reverse()) { // il primo incontrato nel verso in cui si va
       const s = y > da ? soste[0] : soste.at(-1);
       if ((da < s - 2 && y > s + 2) || (da > s + 2 && y < s - 2)) { gesto.usato = true; return vai({ y: s, scena: soste.length > 1 }); }
     }
