@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -42,9 +42,14 @@
   .marchio img { width:30px; height:30px; transition:transform .6s cubic-bezier(.2,.7,.2,1); }
   .marchio:hover img { transform:rotate(90deg); }
   .marchio small { font-family:var(--mono); font-size:.72rem; color:var(--dim); }
-  nav ul { display:flex; gap:28px; list-style:none; margin:0; padding:0; }
+  nav ul { display:flex; align-items:center; gap:28px; list-style:none; margin:0; padding:0; }
   nav ul a { font-size:.9rem; color:var(--muted); transition:color .2s; }
   nav ul a:hover { color:var(--text); }
+
+  .lingue { display:flex; border:1px solid var(--line2); }
+  .lingue button { font:500 .75rem var(--mono); min-width:38px; min-height:32px; border:0; background:none; color:var(--muted); cursor:pointer; transition:background .2s, color .2s; }
+  .lingue button:hover { color:var(--text); }
+  .lingue button[aria-pressed="true"] { background:var(--text); color:var(--bg); }
 
   /* Apertura */
   .hero { min-height:calc(100svh - 64px); display:grid; grid-template-columns:1.2fr .8fr; align-items:center; gap:40px; padding-top:40px; padding-bottom:40px; }
@@ -121,6 +126,7 @@
   .dettagli li:nth-child(4n+2) { --c:var(--verde); } .dettagli li:nth-child(4n+3) { --c:var(--arancio); } .dettagli li:nth-child(4n+4) { --c:var(--rosso); }
   .piede-card { margin-top:auto; display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
   .tag { display:flex; flex-wrap:wrap; gap:6px 14px; }
+  .dettagli .nota { font-size:.85rem; margin:18px 0 0; max-width:none; }
 
   /* Comparsa */
   .appare { opacity:0; transform:translateY(28px); transition:opacity .9s ease, transform .9s cubic-bezier(.2,.7,.2,1); }
@@ -137,7 +143,7 @@
     nav ul { gap:18px; }
     .numeri div { padding:24px 16px; }
   }
-  @media (max-width:520px) { .marchio small { display:none; } }
+  @media (max-width:520px) { .marchio small, nav .solo-largo { display:none; } }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation:none !important; transition:none !important; }
     .appare { opacity:1; transform:none; }
@@ -151,8 +157,12 @@
   <div class="wrap">
     <a class="marchio" href="#"><b><img src="immagini/imasoft.svg" alt=""><span id="marchio"></span></b><small id="firma"></small></a>
     <ul>
-      <li><a href="#prodotti">Prodotti</a></li>
-      <li><a id="github" href="#">GitHub ↗</a></li>
+      <li><a href="#prodotti" data-t="prodotti"></a></li>
+      <li class="solo-largo"><a id="github" href="#">GitHub ↗</a></li>
+      <li class="lingue" role="group" aria-label="Language / Lingua">
+        <button type="button" data-lingua="en" lang="en" aria-label="English">EN</button>
+        <button type="button" data-lingua="it" lang="it" aria-label="Italiano">IT</button>
+      </li>
     </ul>
   </div>
 </nav>
@@ -163,7 +173,7 @@
     <h1 class="appare" id="titolo"></h1>
     <p class="appare" id="sottotitolo"></p>
     <div class="azioni appare">
-      <a class="btn pieno" href="#prodotti">Scopri i prodotti <span aria-hidden="true">→</span></a>
+      <a class="btn pieno" href="#prodotti"><span data-t="scopri"></span> <span aria-hidden="true">→</span></a>
       <a class="btn" id="github2" href="#">GitHub <span aria-hidden="true">↗</span></a>
     </div>
   </div>
@@ -171,15 +181,15 @@
 </header>
 
 <div class="numeri">
-  <div><b data-fine id="n-prodotti">0</b><span class="mono">Prodotti</span></div>
-  <div><b data-fine id="n-piattaforme">0</b><span class="mono">Piattaforme</span></div>
-  <div><b data-fine id="n-tecnologie">0</b><span class="mono">Tecnologie</span></div>
+  <div><b data-fine id="n-prodotti">0</b><span class="mono" data-t="prodotti"></span></div>
+  <div><b data-fine id="n-piattaforme">0</b><span class="mono" data-t="piattaforme"></span></div>
+  <div><b data-fine id="n-tecnologie">0</b><span class="mono" data-t="tecnologie"></span></div>
 </div>
 
 <section id="prodotti">
   <div class="wrap">
     <div class="testa appare">
-      <div><div class="mono">01 — Prodotti</div><h2>Le nostre soluzioni</h2></div>
+      <div><div class="mono">01 — <span data-t="prodotti"></span></div><h2 data-t="soluzioni"></h2></div>
       <p id="intro-prodotti"></p>
     </div>
     <div id="elenco"></div>
@@ -205,33 +215,40 @@
     return e;
   }
 
+  // Lingua: inglese all'inizio, poi quella scelta dal visitatore
+  const TESTI = {
+    en: { prodotti: "Products", piattaforme: "Platforms", tecnologie: "Technologies", scopri: "Explore our products",
+      soluzioni: "Our solutions", scarica: "Download the demo", visita: "Visit website ↗" },
+    it: { prodotti: "Prodotti", piattaforme: "Piattaforme", tecnologie: "Tecnologie", scopri: "Scopri i prodotti",
+      soluzioni: "Le nostre soluzioni", scarica: "Scarica la demo", visita: "Visita il sito ↗" },
+  };
+  let lingua = "en";
+  try { if (localStorage.getItem("lingua") === "it") lingua = "it"; } catch {} // memoria del browser bloccata: resta l'inglese
+  const t = (v) => (v && typeof v === "object" ? v[lingua] : v);
+
   document.title = SITO.marchio + " — " + SITO.firma;
   $("marchio").textContent = SITO.marchio;
   $("firma").textContent = SITO.firma;
   $("occhiello").textContent = SITO.marchio + " · " + SITO.firma;
-  // Le parole tra *asterischi* nel titolo vengono evidenziate
-  SITO.titolo.split("*").forEach((pezzo, k) => $("titolo").append(k % 2 ? el("em", pezzo) : document.createTextNode(pezzo)));
-  $("sottotitolo").textContent = SITO.sottotitolo;
-  $("intro-prodotti").textContent = SITO.introProdotti;
   $("github").href = $("github2").href = $("github3").href = SITO.github;
   $("copyright").textContent = "© " + new Date().getFullYear() + " " + SITO.marchio + " · " + SITO.firma;
 
-  PROGETTI.forEach((p, n) => {
+  function scheda(p, n) {
     const art = el("article", "", "prodotto appare");
 
     const vis = el("div", "", "visuale");
     vis.append(el("span", String(n + 1).padStart(2, "0") + " / " + String(PROGETTI.length).padStart(2, "0"), "mono indice"));
     if (p.logo) { const img = el("img"); img.src = p.logo; img.alt = ""; vis.append(img); }
-    else vis.append(el("div", p.nome.slice(0, 2), "sigla"));
+    else vis.append(el("div", t(p.nome).slice(0, 2), "sigla"));
 
     const det = el("div", "", "dettagli");
-    if (p.stato) det.append(el("span", p.stato, "mono stato"));
-    det.append(el("h3", p.nome));
-    if (p.sottotitolo) det.append(el("p", p.sottotitolo, "sottotitolo"));
-    det.append(el("p", p.descrizione));
+    if (p.stato) det.append(el("span", t(p.stato), "mono stato"));
+    det.append(el("h3", t(p.nome)));
+    if (p.sottotitolo) det.append(el("p", t(p.sottotitolo), "sottotitolo"));
+    det.append(el("p", t(p.descrizione)));
     if (p.punti && p.punti.length) {
       const ul = el("ul");
-      for (const x of p.punti) ul.append(el("li", x));
+      for (const x of p.punti) ul.append(el("li", t(x)));
       det.append(ul);
     }
     const piede = el("div", "", "piede-card");
@@ -239,20 +256,40 @@
     for (const x of p.tag || []) tag.append(el("span", x, "mono"));
     piede.append(tag);
     const az = el("div", "", "azioni");
-    if (p.download) { const a = el("a", "Scarica la demo", "btn pieno"); a.href = p.download; az.append(a); }
-    if (p.sito) { const a = el("a", "Visita il sito ↗", "btn"); a.href = p.sito; a.target = "_blank"; a.rel = "noopener"; az.append(a); }
+    if (p.download) { const a = el("a", TESTI[lingua].scarica, "btn pieno"); a.href = p.download; az.append(a); }
+    if (p.sito) { const a = el("a", TESTI[lingua].visita, "btn"); a.href = p.sito; a.target = "_blank"; a.rel = "noopener"; az.append(a); }
     if (az.children.length) piede.append(az);
     det.append(piede);
+    if (p.download && p.notaDownload) det.append(el("p", t(p.notaDownload), "nota"));
 
     art.append(vis, det);
-    $("elenco").append(art);
 
     art.addEventListener("pointermove", (e) => {
       const r = art.getBoundingClientRect();
       art.style.setProperty("--mx", e.clientX - r.left + "px");
       art.style.setProperty("--my", e.clientY - r.top + "px");
     });
-  });
+    return art;
+  }
+
+  function mostra() {
+    document.documentElement.lang = lingua;
+    document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = TESTI[lingua][e.dataset.t]; });
+    document.querySelectorAll("[data-lingua]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lingua === lingua));
+    // Le parole tra *asterischi* nel titolo vengono evidenziate
+    $("titolo").replaceChildren(...t(SITO.titolo).split("*").map((pezzo, k) => (k % 2 ? el("em", pezzo) : pezzo)));
+    $("sottotitolo").textContent = t(SITO.sottotitolo);
+    $("intro-prodotti").textContent = t(SITO.introProdotti);
+    $("elenco").replaceChildren(...PROGETTI.map(scheda));
+  }
+  mostra();
+
+  document.querySelectorAll("[data-lingua]").forEach((b) => b.addEventListener("click", () => {
+    lingua = b.dataset.lingua;
+    try { localStorage.setItem("lingua", lingua); } catch {}
+    mostra();
+    document.querySelectorAll(".prodotto").forEach((e) => e.classList.add("visibile"));
+  }));
 
   // Contatori
   const uniche = (campo) => new Set(PROGETTI.flatMap((p) => p[campo] || [])).size;
