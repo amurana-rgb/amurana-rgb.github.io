@@ -37,8 +37,8 @@
     background:radial-gradient(closest-side at 22% 30%, var(--blu), transparent), radial-gradient(closest-side at 78% 28%, var(--arancio), transparent),
       radial-gradient(closest-side at 70% 80%, var(--rosso), transparent), radial-gradient(closest-side at 28% 78%, var(--verde), transparent); }
   /* Più larghe del testo, fino quasi ai bordi della finestra */
-  .apertura .inclina, .meteo .inclina, .altro { position:relative; width:min(1560px, 100vw - 32px); left:50%; translate:-50% 0; }
-  .apertura .inclina, .meteo .inclina { overflow-x:clip; } /* inclinate in prospettiva sarebbero più larghe della pagina */
+  .apertura .inclina, .altro { position:relative; width:min(1560px, 100vw - 32px); left:50%; translate:-50% 0; }
+  .apertura .inclina { overflow-x:clip; } /* inclinata in prospettiva sarebbe più larga della pagina */
 
   /* Apertura: il programma vero, grande */
   .apertura { padding-top:clamp(44px, 7vw, 88px); }
@@ -72,8 +72,6 @@
   .finestra { position:relative; overflow:hidden; aspect-ratio:1360/860; border-radius:18px; background:#1f2023; --giu:86%; }
   .rullo { position:absolute; top:0; left:0; height:100%; aspect-ratio:1360/860; transform-origin:0 0; will-change:transform; }
   .rullo img { position:absolute; inset:0; width:100%; height:100%; will-change:opacity, clip-path; }
-  .meteo { padding-top:clamp(80px, 11vw, 150px); }
-  .meteo .inclina { margin-top:48px; }
   .altro { display:grid; grid-template-columns:1fr 1fr; gap:64px clamp(20px, 2.6vw, 36px); margin-top:clamp(80px, 11vw, 150px); }
   .altro > div:last-child { grid-column:1/-1; display:grid; grid-template-columns:1fr 1fr; column-gap:inherit; align-content:center; }
   .altro > div:last-child .ritaglio { grid-row:1/3; }
@@ -254,13 +252,24 @@
     </div>
   </div>
 
-  <div class="wrap meteo">
-    <h2><span lang="en">Your month, with the weather on it</span><span lang="it">Il tuo mese, con il meteo sopra</span></h2>
-    <p class="intro" lang="en">All your calendars in one view, Google and Microsoft included, and the forecast for the next 16 days.</p><p class="intro" lang="it">Tutti i tuoi calendari in un’unica vista, Google e Microsoft compresi, e le previsioni dei prossimi 16 giorni.</p>
-    <div class="inclina">
-      <img class="schermo" lang="en" loading="lazy" src="immagini/arkamail/completa/calendario-en.webp" width="2000" height="1265" alt="The calendar by month, with events from three calendars and a weather icon on each of the next days">
-      <img class="schermo" lang="it" loading="lazy" src="immagini/arkamail/completa/calendario-it.webp" width="2000" height="1265" alt="Il calendario del mese, con gli impegni di tre calendari e l’icona del meteo sui prossimi giorni">
+  <div class="scena" id="meteo" data-fuoco="50,50,1 76,70,1.9" data-fuoco-telefono="50,50,1 82,67,2.9" data-foto="calendario calendario">
+    <div class="palco">
+      <div class="testi">
+        <h2><span lang="en">Your month, with the weather on it</span><span lang="it">Il tuo mese, con il meteo sopra</span></h2>
+        <ol>
+          <li>
+            <h3><span lang="en">All your calendars in one view</span><span lang="it">Tutti i calendari in un’unica vista</span></h3>
+            <p lang="en">Google and Microsoft included, by day, week, month or agenda.</p><p lang="it">Google e Microsoft compresi, per giorno, settimana, mese o agenda.</p>
+          </li>
+          <li>
+            <h3><span lang="en">The forecast on every day</span><span lang="it">Il meteo su ogni giorno</span></h3>
+            <p lang="en">Icon and temperature for the next 16 days, right beside your events.</p><p lang="it">Icona e temperatura dei prossimi 16 giorni, accanto ai tuoi impegni.</p>
+          </li>
+        </ol>
+      </div>
+      <div class="alone"><div class="finestra"><div class="rullo"></div></div></div>
     </div>
+  </div>
   </div>
 
   <div class="wrap">
@@ -408,12 +417,14 @@
   const limita = (v, a, b) => Math.min(b, Math.max(a, v));
   const dolce = (k) => k * k * (3 - 2 * k);
 
-  // Una scena = foto una sull'altra (data-foto) e, per ognuna, il punto da inquadrare (data-fuoco: x%, y%, ingrandimento).
+  // Una scena = foto una sull'altra (data-foto) e, per ognuna, il punto da inquadrare (data-fuoco: x%, y%, ingrandimento;
+  // data-fuoco-telefono se sullo schermo stretto serve avvicinarsi di più).
+  const stretto = matchMedia("(max-width:900px)"), punti = (v) => v.split(" ").map((f) => f.split(",").map(Number));
   const scene = [...document.querySelectorAll(".scena")].map((e) => {
     const nomi = e.dataset.foto.split(" ");
     e.style.setProperty("--n", nomi.length);
     return { e, nomi, tendina: "tendina" in e.dataset, rullo: e.querySelector(".rullo"), voci: [...e.querySelectorAll("li")],
-      fuochi: (e.dataset.fuoco || nomi.map(() => "50,50,1").join(" ")).split(" ").map((f) => f.split(",").map(Number)) };
+      fuochi: punti(e.dataset.fuoco || nomi.map(() => "50,50,1").join(" ")), telefono: e.dataset.fuocoTelefono && punti(e.dataset.fuocoTelefono) };
   });
 
   // ritardo = quanto l'animazione è ancora indietro rispetto alla pagina (vedi segui)
@@ -431,7 +442,8 @@
       // Ogni passo: prima il cambio, poi la foto resta ferma il tempo di leggere. Con "riduci movimento" il cambio è netto.
       const k = i === 0 || calmo ? 1 : dolce(limita((t - i) / (s.tendina ? 0.75 : 0.45), 0, 1));
       const largo = (100 * s.rullo.parentElement.clientWidth) / s.rullo.offsetWidth; // in % della foto: 100 se la finestra la mostra intera
-      const [x, y, z] = s.fuochi[i].map((v, j) => { const da = s.fuochi[Math.max(0, i - 1)][j]; return da + (v - da) * k; });
+      const fuochi = (stretto.matches && s.telefono) || s.fuochi;
+      const [x, y, z] = fuochi[i].map((v, j) => { const da = fuochi[Math.max(0, i - 1)][j]; return da + (v - da) * k; });
       const sinistra = limita(largo / 2 - z * x, largo - 100 * z, 0);
       s.rullo.style.transform = `translate(${sinistra}%, ${limita(50 - z * y, 100 - 100 * z, 0)}%) scale(${z})`;
       [...s.rullo.children].forEach((f, j) => {
@@ -463,8 +475,8 @@
       const n = s.nomi.length, corsa = (s.e.offsetHeight - alto + 64) / n, su = s.e.getBoundingClientRect().top + y0;
       return s.nomi.map((_, i) => Math.round(su + Math.max(0, (i + (i ? (s.tendina ? 0.85 : 0.6) : 0)) * corsa - 64)));
     });
-    // Anche il calendario e le schede si fermano al centro dello schermo, invece di volare via
-    for (const e of document.querySelectorAll(".meteo .inclina, .altro > div")) { const r = e.getBoundingClientRect(); g.push([Math.round(r.top + y0 + r.height / 2 - alto / 2)]); }
+    // Anche le schede si fermano al centro dello schermo, invece di volare via
+    for (const e of document.querySelectorAll(".altro > div")) { const r = e.getBoundingClientRect(); g.push([Math.round(r.top + y0 + r.height / 2 - alto / 2)]); }
     // e ogni sezione comincia con una sosta: una ditata non le attraversa
     for (const e of document.querySelectorAll("#completa, #prova, #guida, #scarica")) g.push([Math.round(e.getBoundingClientRect().top + y0)]);
     return g.sort((a, b) => a[0] - b[0]);
