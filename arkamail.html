@@ -473,41 +473,69 @@
     for (const soste of gruppi()) {
       if (y < soste[0] - 2 || y > soste.at(-1) + 2) continue;
       const m = verso > 0 ? soste.find((s) => s > y + 2) : soste.findLast((s) => s < y - 2);
-      return m ?? null;
+      return m === undefined ? null : { y: m, scena: soste.length > 1 };
     }
     return null;
   }
-  let fermo = 0, libero = 0; // fino a quando ignorare i gesti (sfoglio in corso) e le soste (salto da un link)
-  function vai(y) { fermo = performance.now() + 700; scrollTo({ top: y, behavior: calmo ? "instant" : "smooth" }); }
+  // Nelle scene la finestra resta ferma e l'immagine insegue da sola (vedi segui): il salto è istantaneo, quindi niente
+  // può interromperlo a metà. Calendario e schede invece si muovono, e lì lo scorrimento è animato.
+  let fermo = 0, libero = 0, verso = 1; // fermo: pausa dopo uno sfoglio; libero: salto da un link, senza soste
+  function vai(m) { fermo = performance.now() + 350; scrollTo({ top: m.y, behavior: m.scena || calmo ? "instant" : "smooth" }); }
+
+  // Rotellina e trackpad: una ditata manda tanti eventi, e l'inerzia altri ancora, sempre più piccoli.
+  // Una ditata nuova si riconosce da una pausa, o da una ripresa di velocità quando la precedente stava già rallentando
+  // (all'inizio di ogni ditata la velocità cresce: quella non conta). Ognuna sfoglia una foto sola.
+  let gesto = { usato: false, picco: 0 }, ultimoT = 0, ultimoD = 0;
   addEventListener("wheel", (e) => {
-    const ora = performance.now(), m = meta(Math.sign(e.deltaY));
-    if (m === null && ora > fermo) return;
+    const ora = performance.now(), d = Math.abs(e.deltaY);
+    if (ora - ultimoT > 160 || (d > 10 && d > ultimoD * 2 && ultimoD < gesto.picco / 2)) gesto = { usato: false, picco: 0 };
+    ultimoT = ora; ultimoD = d; gesto.picco = Math.max(gesto.picco, d);
+    if (gesto.usato) return e.preventDefault();
+    const m = d ? meta(Math.sign(e.deltaY)) : null;
+    if (!m) return;
     e.preventDefault();
-    // Una ditata sul trackpad o una rotellina girata in fretta mandano tanti eventi: contano come un gesto solo
-    if (ora < fermo) { fermo = Math.max(fermo, ora + 200); return; }
-    if (m !== null) vai(m);
+    if (ora < fermo) return;
+    gesto.usato = true; verso = Math.sign(e.deltaY); vai(m);
   }, { passive: false });
+
+  // Dito: nelle scene la pagina non scorre da sola, ogni trascinamento sfoglia una foto
   let dito = null;
-  addEventListener("touchstart", (e) => (dito = { y: e.touches[0].clientY, fatto: false }), { passive: true });
+  addEventListener("touchstart", (e) => (dito = { y: e.touches[0].clientY, usato: false }), { passive: true });
   addEventListener("touchmove", (e) => {
     if (!dito || e.touches.length > 1) return;
-    const dy = dito.y - e.touches[0].clientY;
-    if (dito.fatto || performance.now() < fermo) return e.preventDefault();
-    const m = Math.abs(dy) > 8 ? meta(Math.sign(dy)) : null;
-    if (m === null) return;
-    e.preventDefault();
-    if (Math.abs(dy) > 30) { dito.fatto = true; vai(m); }
+    if (dito.usato) return e.cancelable && e.preventDefault();
+    const dy = dito.y - e.touches[0].clientY, m = dy ? meta(Math.sign(dy)) : null;
+    if (!m) return;
+    if (e.cancelable) e.preventDefault();
+    if (Math.abs(dy) > 30 && performance.now() > fermo) { dito.usato = true; verso = Math.sign(dy); vai(m); }
   }, { passive: false });
-  addEventListener("touchend", () => (dito = null));
-  // Chi arriva scorrendo veloce (o con lo slancio del dito) si ferma alla prima foto di una scena, o all'ultima se torna su
-  let ultimaY = scrollY;
+  addEventListener("touchend", () => { dito = null; assesta(); });
+
+  // Chi arriva scorrendo veloce (o con lo slancio del dito) si ferma alla prima foto di una scena, o all'ultima se torna su;
+  // e se lo scorrimento si ferma tra due foto, il passaggio si completa da solo.
+  let ultimaY = scrollY, attesa = 0;
+  function assesta() {
+    clearTimeout(attesa);
+    attesa = setTimeout(() => {
+      if (dito || performance.now() < libero) return;
+      const y = scrollY;
+      for (const soste of gruppi()) {
+        if (soste.length < 2 || y < soste[0] - 2 || y > soste.at(-1) + 2 || soste.some((s) => Math.abs(s - y) <= 2)) continue;
+        const s = verso > 0 ? soste.find((s) => s > y) : soste.findLast((s) => s < y);
+        return vai({ y: s, scena: true });
+      }
+    }, 160);
+  }
   addEventListener("scroll", () => {
     const y = scrollY, ora = performance.now(), da = ultimaY;
     ultimaY = y;
-    if (ora < fermo || ora < libero || dito) return;
+    if (y !== da) verso = Math.sign(y - da);
+    if (ora < libero) return;
+    assesta();
+    if (ora < fermo || dito) return;
     for (const soste of gruppi()) {
       const s = y > da ? soste[0] : soste.at(-1);
-      if ((da < s - 2 && y > s + 2) || (da > s + 2 && y < s - 2)) return vai(s);
+      if ((da < s - 2 && y > s + 2) || (da > s + 2 && y < s - 2)) { gesto.usato = true; return vai({ y: s, scena: soste.length > 1 }); }
     }
   }, { passive: true });
   // I link interni (Guida, Scarica…) attraversano le scene senza fermarsi
