@@ -18,6 +18,7 @@
   html[lang="en"] .voci [lang="it"], html[lang="it"] .voci [lang="en"] { display:none; }
   main a:not(.btn) { text-decoration:underline; text-underline-offset:3px; text-decoration-color:var(--dim); overflow-wrap:anywhere; }
   main a:not(.btn):hover { text-decoration-color:currentColor; }
+  main { overflow-x:clip; } /* l'apertura è larga 100vw, barra di scorrimento compresa */
   h1, h2, h3 { font-weight:600; line-height:1.08; text-wrap:balance; margin:0; }
   h2 { font-size:clamp(1.9rem, 3.8vw, 3rem); letter-spacing:-.035em; }
   h3 { font-size:1.2rem; letter-spacing:-.01em; line-height:1.3; }
@@ -37,15 +38,26 @@
     background:radial-gradient(closest-side at 22% 30%, var(--blu), transparent), radial-gradient(closest-side at 78% 28%, var(--arancio), transparent),
       radial-gradient(closest-side at 70% 80%, var(--rosso), transparent), radial-gradient(closest-side at 28% 78%, var(--verde), transparent); }
   /* Più larghe del testo, fino quasi ai bordi della finestra */
-  .apertura .inclina, .altro { position:relative; width:min(1560px, 100vw - 32px); left:50%; translate:-50% 0; }
-  .apertura .inclina { overflow-x:clip; } /* inclinata in prospettiva sarebbe più larga della pagina */
+  .altro { position:relative; width:min(1560px, 100vw - 32px); left:50%; translate:-50% 0; }
 
-  /* Apertura: il programma vero, grande */
-  .apertura { padding-top:clamp(44px, 7vw, 88px); }
-  .apertura .testo { display:grid; grid-template-columns:auto 1fr; gap:clamp(20px, 3.4vw, 44px); align-items:start; margin-bottom:clamp(40px, 6vw, 72px); }
+  /* Apertura: il programma sta fermo dietro il titolo, grande e in penombra. Scorrendo, le scritte salgono via e lui
+     si raddrizza, si illumina e si mostra intero. --k va da 0 (in cima) a 1. */
+  .apertura { --schermo:calc(100vh - 64px); display:grid; grid-template-columns:minmax(0, 1fr); height:calc(100vh + 125vh); }
+  @supports (height:100svh) { .apertura { --schermo:calc(100svh - 64px); } }
+  .apertura > * { grid-area:1/1; }
+  .apertura .testo { position:relative; z-index:1; align-self:start; min-height:var(--schermo); padding:32px 0; opacity:calc(1.1 - var(--k, 0) * 2.4);
+    display:grid; grid-template-columns:auto 1fr; gap:clamp(20px, 3.4vw, 44px); align-content:center; align-items:start; }
+  .inclina { position:sticky; top:64px; align-self:start; height:var(--schermo); width:100vw; margin-left:calc(50% - 50vw); overflow-x:clip;
+    display:grid; place-items:center; perspective:1400px; }
+  .inclina .schermo { grid-area:1/1; width:min(1560px, 100vw - 32px, (var(--schermo) - 48px) * 1.581); --giu:86%; will-change:transform, opacity;
+    opacity:calc(.5 + var(--k, 0) * .5); transform:rotateX(calc((1 - var(--k, 0)) * 24deg)) scale(calc(1 + (1 - var(--k, 0)) * var(--zoom, .3))); }
+  .svanita .testo { pointer-events:none; }
+  .apertura .testo:has(:focus-visible) { opacity:1; pointer-events:auto; } /* chi usa la tastiera vede dove si trova */
+  /* Velo dietro le scritte: sparisce con loro */
+  .inclina::after { content:""; position:absolute; inset:0; pointer-events:none; opacity:calc(1 - var(--k, 0) * 1.6); background:linear-gradient(90deg, rgba(6,7,10,.84), rgba(6,7,10,.76) 50%, rgba(6,7,10,0) 85%); }
   .apertura .testo img { width:clamp(64px, 9vw, 116px); }
   h1 { font-size:clamp(2.5rem, 6vw, 5rem); letter-spacing:-.045em; line-height:1; }
-  .apertura p { color:var(--muted); font-size:clamp(1.05rem, 1.6vw, 1.25rem); max-width:52ch; margin:22px 0 30px; }
+  .apertura p { color:#b9bec9; font-size:clamp(1.05rem, 1.6vw, 1.25rem); max-width:52ch; margin:22px 0 30px; }
 
   /* Cosa si può provare */
   .prova { display:grid; grid-template-columns:.7fr 1.3fr; gap:clamp(32px, 5vw, 72px); align-items:start; }
@@ -55,8 +67,6 @@
 
   /* Versione completa: scene che avanzano con lo scorrimento */
   .grande { font-size:clamp(2.3rem, 5.4vw, 4.4rem); letter-spacing:-.045em; line-height:1.02; max-width:17ch; }
-  .inclina { perspective:1400px; }
-  .inclina .schermo { --giu:72%; transform-origin:50% 0; transform:rotateX(calc((1 - var(--k, 1)) * 32deg)) scale(calc(.86 + var(--k, 1) * .14)); }
   /* Più di uno schermo di corsa per ogni foto: anche una ditata forte non ne attraversa molte */
   .scena { height:calc(100vh + var(--n, 1) * 120vh); margin-top:clamp(40px, 6vw, 90px); }
   .palco { position:sticky; top:64px; height:calc(100vh - 64px); height:calc(100svh - 64px); max-width:1720px; margin:0 auto; padding:0 var(--pad);
@@ -107,6 +117,8 @@
   .impronta { font:.78rem/1.6 var(--mono); color:var(--muted); overflow-wrap:anywhere; margin-top:14px; }
 
   @media (max-width:900px) {
+    .inclina::after { background:rgba(6,7,10,.62); }
+    .inclina .schermo { --zoom:1.9; } /* sullo schermo stretto parte più vicina, o dietro il titolo sarebbe una striscia */
     .prova, .due, .piattaforme { grid-template-columns:1fr; }
     .altro, .altro > div:last-child { grid-template-columns:1fr; }
     .altro > div:last-child .ritaglio { grid-row:auto; }
@@ -122,6 +134,7 @@
     .apertura .testo { grid-template-columns:1fr; }
     .passi li { grid-template-columns:38px 1fr; }
   }
+  @media (prefers-reduced-motion: reduce) { .inclina .schermo { transform:none; } }
 </style>
 </head>
 <body>
@@ -419,6 +432,7 @@
   const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const limita = (v, a, b) => Math.min(b, Math.max(a, v));
   const dolce = (k) => k * k * (3 - 2 * k);
+  const apertura = document.querySelector(".apertura");
 
   // Una scena = foto una sull'altra (data-foto) e, per ognuna, il punto da inquadrare (data-fuoco: x%, y%, ingrandimento;
   // data-fuoco-telefono se sullo schermo stretto serve avvicinarsi di più).
@@ -435,10 +449,16 @@
   function scorri(dt = 0, ritardo = 0) {
     const alto = innerHeight;
     let ancora = false;
-    // Finestre che si raddrizzano e ritagli che scorrono: --k va da 0 (appena entrati) a 1
-    if (!calmo) for (const e of document.querySelectorAll(".inclina, .ritaglio")) {
+    // Apertura e ritagli che scorrono: --k va da 0 a 1
+    const cima = apertura.getBoundingClientRect();
+    if (cima.bottom > 0) {
+      const k = dolce(limita((64 - cima.top - ritardo) / (alto * 0.9), 0, 1));
+      apertura.style.setProperty("--k", k.toFixed(4));
+      apertura.classList.toggle("svanita", k > 0.4); // i pulsanti ormai invisibili non si devono poter premere
+    }
+    if (!calmo) for (const e of document.querySelectorAll(".ritaglio")) {
       const top = e.getBoundingClientRect().top + ritardo, h = e.offsetHeight;
-      if (top < alto && top + h > 0) e.style.setProperty("--k", dolce(limita((alto - top) / (e.classList.contains("ritaglio") ? alto + h : alto * 0.8), 0, 1)).toFixed(4));
+      if (top < alto && top + h > 0) e.style.setProperty("--k", dolce(limita((alto - top) / (alto + h), 0, 1)).toFixed(4));
     }
     for (const s of scene) {
       const { top, bottom } = s.e.getBoundingClientRect(), n = s.nomi.length;
@@ -470,7 +490,7 @@
     }
     return ancora;
   }
-  // Un fotogramma dopo l'altro finché c'è qualcosa in movimento. Finestre e ritagli inseguono la pagina con un filo di ritardo,
+  // Un fotogramma dopo l'altro finché c'è qualcosa in movimento. Apertura e ritagli inseguono la pagina con un filo di ritardo,
   // così non saltano a ogni scatto della rotellina.
   let liscio = scrollY, prima = 0, atteso = false;
   function segui(ora) {
