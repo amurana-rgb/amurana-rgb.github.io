@@ -57,7 +57,8 @@
   .grande { font-size:clamp(2.3rem, 5.4vw, 4.4rem); letter-spacing:-.045em; line-height:1.02; max-width:17ch; }
   .inclina { perspective:1400px; }
   .inclina .schermo { --giu:72%; transform-origin:50% 0; transform:rotateX(calc((1 - var(--k, 1)) * 32deg)) scale(calc(.86 + var(--k, 1) * .14)); }
-  .scena { height:calc(100vh + var(--n, 1) * 62vh); margin-top:clamp(40px, 6vw, 90px); }
+  /* Più di uno schermo di corsa per ogni foto: anche una ditata forte non ne attraversa molte */
+  .scena { height:calc(100vh + var(--n, 1) * 120vh); margin-top:clamp(40px, 6vw, 90px); }
   .palco { position:sticky; top:64px; height:calc(100vh - 64px); height:calc(100svh - 64px); max-width:1720px; margin:0 auto; padding:0 var(--pad);
     display:grid; grid-template-columns:minmax(250px, .62fr) 2.4fr; gap:clamp(28px, 4vw, 64px); align-items:center; }
   .specchio .palco { grid-template-columns:2.4fr minmax(250px, .62fr); }
@@ -65,9 +66,11 @@
   .testi { position:relative; z-index:1; } /* sopra l'ombra della finestra */
   .testi h2 { font-size:clamp(1.8rem, 2.9vw, 2.8rem); }
   .testi ol { list-style:none; margin:30px 0 0; padding:0; }
-  .testi li { padding:0 0 20px 20px; border-left:2px solid var(--line2); opacity:.55; transition:opacity .6s ease, border-color .6s ease; }
+  .testi li { position:relative; padding:0 0 20px 20px; border-left:2px solid var(--line2); opacity:.55; transition:opacity .5s ease; }
+  /* La riga si riempie mentre si scorre: mostra quanto manca alla foto dopo */
+  .testi li::before { content:""; position:absolute; inset:0 auto 0 -2px; width:2px; background:var(--arancio); transform:scaleY(var(--p, 0)); transform-origin:0 0; }
   .testi li:last-child { padding-bottom:0; }
-  .testi li.attivo { opacity:1; border-color:var(--arancio); }
+  .testi li.attivo { opacity:1; }
   .testi li p { color:var(--muted); margin-top:4px; }
   .finestra { position:relative; overflow:hidden; aspect-ratio:1360/860; border-radius:18px; background:#1f2023; --giu:86%; }
   .rullo { position:absolute; top:0; left:0; height:100%; aspect-ratio:1360/860; transform-origin:0 0; will-change:transform; }
@@ -423,24 +426,35 @@
   const scene = [...document.querySelectorAll(".scena")].map((e) => {
     const nomi = e.dataset.foto.split(" ");
     e.style.setProperty("--n", nomi.length);
-    return { e, nomi, tendina: "tendina" in e.dataset, rullo: e.querySelector(".rullo"), voci: [...e.querySelectorAll("li")],
+    return { e, nomi, p: 0, palco: e.querySelector(".palco"), tendina: "tendina" in e.dataset, rullo: e.querySelector(".rullo"), voci: [...e.querySelectorAll("li")],
       fuochi: punti(e.dataset.fuoco || nomi.map(() => "50,50,1").join(" ")), telefono: e.dataset.fuocoTelefono && punti(e.dataset.fuocoTelefono) };
   });
 
-  // ritardo = quanto l'animazione è ancora indietro rispetto alla pagina (vedi segui)
-  function scorri(ritardo = 0) {
-    const alto = innerHeight, sotto = (e) => e.getBoundingClientRect().top + ritardo;
+  // La pagina scorre sempre con lo scorrimento normale del browser: qui si legge soltanto dove è arrivata.
+  // dt = millisecondi dall'ultimo fotogramma; restituisce true se un cambio di foto è ancora in corso.
+  function scorri(dt = 0, ritardo = 0) {
+    const alto = innerHeight;
+    let ancora = false;
     // Finestre che si raddrizzano e ritagli che scorrono: --k va da 0 (appena entrati) a 1
     if (!calmo) for (const e of document.querySelectorAll(".inclina, .ritaglio")) {
-      const top = sotto(e), h = e.offsetHeight;
+      const top = e.getBoundingClientRect().top + ritardo, h = e.offsetHeight;
       if (top < alto && top + h > 0) e.style.setProperty("--k", dolce(limita((alto - top) / (e.classList.contains("ritaglio") ? alto + h : alto * 0.8), 0, 1)).toFixed(4));
     }
     for (const s of scene) {
-      const top = sotto(s.e), h = s.e.offsetHeight;
-      if (top > alto * 1.5 || top + h < -alto * 0.5) continue;
-      const n = s.nomi.length, t = limita(-(top - 64) / (h - alto + 64), 0, 0.9999) * n, i = Math.floor(t);
-      // Ogni passo: prima il cambio, poi la foto resta ferma il tempo di leggere. Con "riduci movimento" il cambio è netto.
-      const k = i === 0 || calmo ? 1 : dolce(limita((t - i) / (s.tendina ? 0.75 : 0.45), 0, 1));
+      const { top, bottom } = s.e.getBoundingClientRect(), n = s.nomi.length;
+      const t = limita((64 - top) / (s.e.offsetHeight - s.palco.offsetHeight), 0, 0.9999) * n, passo = Math.floor(t);
+      // Lo scorrimento sceglie la foto; il cambio poi si svolge da solo, sempre intero e una foto alla volta (s.p va verso passo).
+      // Fuori dallo schermo, o con "riduci movimento", è netto.
+      if (calmo || top > alto || bottom < 0) s.p = passo;
+      else {
+        const manca = passo - s.p, durata = (s.tendina ? 1000 : 800) / limita(Math.abs(manca), 1, 1.5);
+        s.p = Math.abs(manca) <= dt / durata ? passo : s.p + (Math.sign(manca) * dt) / durata;
+        if (s.p !== passo) ancora = true;
+      }
+      if (top > alto * 1.5 || bottom < -alto * 0.5) continue;
+      // Foto preparate prima di arrivare: decodificarle al momento del cambio farebbe saltare un fotogramma
+      if (!s.pronta) { s.pronta = true; for (const f of s.rullo.children) { f.loading = "eager"; f.decode().catch(() => {}); } }
+      const i = Math.ceil(s.p), k = i ? dolce(s.p - i + 1) : 1;
       const largo = (100 * s.rullo.parentElement.clientWidth) / s.rullo.offsetWidth; // in % della foto: 100 se la finestra la mostra intera
       const fuochi = (stretto.matches && s.telefono) || s.fuochi;
       const [x, y, z] = fuochi[i].map((v, j) => { const da = fuochi[Math.max(0, i - 1)][j]; return da + (v - da) * k; });
@@ -452,125 +466,30 @@
         if (s.tendina) f.style.clipPath = j === 0 || v === 1 ? "none" : v === 0 ? "inset(100%)" : `polygon(0 0, ${taglio(v * 1.2)}% 0, ${taglio(v * 1.2 - 0.2)}% 100%, 0 100%)`;
         else f.style.opacity = j ? v : 1;
       });
-      s.voci.forEach((v, j) => v.classList.toggle("attivo", j === Math.min(i, s.voci.length - 1)));
+      s.voci.forEach((v, j) => { v.classList.toggle("attivo", j === Math.round(s.p)); v.style.setProperty("--p", limita(t - j, 0, 1).toFixed(3)); });
     }
+    return ancora;
   }
-  // L'animazione insegue la pagina invece di saltare a ogni scatto della rotellina; con "riduci movimento" la segue subito.
+  // Un fotogramma dopo l'altro finché c'è qualcosa in movimento. Finestre e ritagli inseguono la pagina con un filo di ritardo,
+  // così non saltano a ogni scatto della rotellina.
   let liscio = scrollY, prima = 0, atteso = false;
   function segui(ora) {
     const vero = scrollY, dt = prima ? Math.min(ora - prima, 64) : 16.7;
     liscio = calmo || Math.abs(vero - liscio) < 0.5 ? vero : liscio + (vero - liscio) * (1 - Math.pow(0.88, dt / 16.7));
-    scorri(vero - liscio);
-    if (liscio !== vero) { prima = ora; requestAnimationFrame(segui); } else { prima = 0; atteso = false; }
+    if (scorri(dt, vero - liscio) || liscio !== vero) { prima = ora; requestAnimationFrame(segui); } else { prima = 0; atteso = false; }
   }
   const chiedi = () => { if (!atteso) { atteso = true; requestAnimationFrame(segui); } };
   addEventListener("scroll", chiedi, { passive: true });
   addEventListener("resize", chiedi);
 
-  // Si sfoglia: ogni gesto (rotellina, trackpad o dito), anche veloce, porta alla foto successiva o precedente della scena.
-  // Prima della prima foto e dopo l'ultima la pagina scorre normale. Le soste stanno dove il cambio è finito (vedi scorri).
-  function gruppi() {
-    const alto = innerHeight, y0 = scrollY;
-    const g = scene.map((s) => {
-      const n = s.nomi.length, corsa = (s.e.offsetHeight - alto + 64) / n, su = s.e.getBoundingClientRect().top + y0;
-      return s.nomi.map((_, i) => Math.round(su + Math.max(0, (i + (i ? (s.tendina ? 0.85 : 0.6) : 0)) * corsa - 64)));
-    });
-    // Anche le schede si fermano al centro dello schermo, invece di volare via
-    for (const e of document.querySelectorAll(".altro > div")) { const r = e.getBoundingClientRect(); g.push([Math.round(r.top + y0 + r.height / 2 - alto / 2)]); }
-    // e ogni sezione comincia con una sosta: una ditata non le attraversa
-    for (const e of document.querySelectorAll("#completa, #prova, #guida, #scarica")) g.push([Math.round(e.getBoundingClientRect().top + y0)]);
-    return g.sort((a, b) => a[0] - b[0]);
-  }
-  // La sosta verso cui andare, o null se qui il gesto deve far scorrere la pagina normalmente
-  function meta(verso) {
-    const y = scrollY;
-    for (const soste of gruppi()) {
-      if (y < soste[0] - 2 || y > soste.at(-1) + 2) continue;
-      const m = verso > 0 ? soste.find((s) => s > y + 2) : soste.findLast((s) => s < y - 2);
-      return m === undefined ? null : { y: m, scena: soste.length > 1 };
-    }
-    return null;
-  }
-  // Nelle scene la finestra resta ferma e l'immagine insegue da sola (vedi segui): il salto è istantaneo, quindi niente
-  // può interromperlo a metà. Calendario e schede invece si muovono, e lì lo scorrimento è animato.
-  let fermo = 0, libero = 0, verso = 1; // fermo: pausa dopo uno sfoglio; libero: salto da un link, senza soste
-  function vai(m) { fermo = performance.now() + 350; scrollTo({ top: m.y, behavior: m.scena || calmo ? "instant" : "smooth" }); }
-
-  // Rotellina e trackpad: una ditata manda tanti eventi, e l'inerzia altri ancora, sempre più piccoli.
-  // Una ditata nuova si riconosce da una pausa del dito, o da una ripresa di velocità: l'inerzia rallenta sempre, quindi se gli
-  // ultimi tre eventi sono tutti sopra la media di prima è ripartito il dito (un valore a scatti da solo non basta).
-  // Ognuna sfoglia una foto sola. Soglie tarate su ditate simulate, anche irregolari e con il computer che rallenta.
-  let gesto = { usato: false, inizio: 0 }, ultimoT = 0, storia = [];
-  const media = (a) => a.reduce((s, v) => s + v, 0) / (a.length || 1);
-  addEventListener("wheel", (e) => {
-    const ora = performance.now(), d = Math.abs(e.deltaY);
-    const pausa = ora - ultimoT, vecchio = ora - gesto.inizio > 350;
-    if (pausa > 120) storia = [];
-    storia.push(d); if (storia.length > 24) storia.shift();
-    const ripresa = Math.min(...storia.slice(-3)), precedenti = media(storia.slice(0, -3));
-    if ((pausa > 120 && vecchio) || pausa > 250 || (vecchio && storia.length === 24 && ripresa > 8 && ripresa > precedenti * 1.3)) { gesto = { usato: false, inizio: ora }; storia = storia.slice(-3); }
-    ultimoT = ora;
-    if (gesto.usato) return e.preventDefault();
-    const m = d ? meta(Math.sign(e.deltaY)) : null;
-    if (!m) return;
-    e.preventDefault();
-    if (ora < fermo) return;
-    gesto.usato = true; verso = Math.sign(e.deltaY); vai(m);
-  }, { passive: false });
-
-  // Dito: nelle scene la pagina non scorre da sola, ogni trascinamento sfoglia una foto
-  let dito = null;
-  addEventListener("touchstart", (e) => (dito = { y: e.touches[0].clientY, usato: false }), { passive: true });
-  addEventListener("touchmove", (e) => {
-    if (!dito || e.touches.length > 1) return;
-    if (dito.usato) return e.cancelable && e.preventDefault();
-    const dy = dito.y - e.touches[0].clientY, m = dy ? meta(Math.sign(dy)) : null;
-    if (!m) return;
-    if (e.cancelable) e.preventDefault();
-    if (Math.abs(dy) > 30 && performance.now() > fermo) { dito.usato = true; verso = Math.sign(dy); vai(m); }
-  }, { passive: false });
-  addEventListener("touchend", () => { dito = null; assesta(); });
-
-  // Chi arriva scorrendo veloce (o con lo slancio del dito) si ferma alla prima foto di una scena, o all'ultima se torna su;
-  // e se lo scorrimento si ferma tra due foto, il passaggio si completa da solo.
-  let ultimaY = scrollY, attesa = 0;
-  function assesta() {
-    clearTimeout(attesa);
-    attesa = setTimeout(() => {
-      if (dito || performance.now() < libero) return;
-      const y = scrollY;
-      for (const soste of gruppi()) {
-        if (soste.length < 2 || y < soste[0] - 2 || y > soste.at(-1) + 2 || soste.some((s) => Math.abs(s - y) <= 2)) continue;
-        const s = verso > 0 ? soste.find((s) => s > y) : soste.findLast((s) => s < y);
-        return vai({ y: s, scena: true });
-      }
-    }, 160);
-  }
-  addEventListener("scroll", () => {
-    const y = scrollY, ora = performance.now(), da = ultimaY;
-    ultimaY = y;
-    if (y !== da) verso = Math.sign(y - da);
-    if (ora < libero) return;
-    assesta();
-    if (ora < fermo || dito) return;
-    const g = gruppi();
-    for (const soste of y > da ? g : g.reverse()) { // il primo incontrato nel verso in cui si va
-      const s = y > da ? soste[0] : soste.at(-1);
-      if ((da < s - 2 && y > s + 2) || (da > s + 2 && y < s - 2)) { gesto.usato = true; return vai({ y: s, scena: soste.length > 1 }); }
-    }
-  }, { passive: true });
-  // I link interni (Guida, Scarica…) attraversano le scene senza fermarsi
-  document.addEventListener("click", (e) => { if (e.target.closest('a[href^="#"]')) libero = performance.now() + 2500; });
-  addEventListener("keydown", (e) => { if (e.key === "Home" || e.key === "End") libero = performance.now() + 2500; });
-
   collegaLingue(() => {
-    for (const s of scene) s.rullo.replaceChildren(...s.nomi.map((nome) => {
+    for (const s of scene) s.pronta = false, s.rullo.replaceChildren(...s.nomi.map((nome) => {
       const f = new Image();
       f.loading = "lazy"; f.decoding = "async"; f.alt = ""; // le didascalie accanto dicono già che cosa si vede
       f.src = `immagini/arkamail/completa/${nome}-${lingua}.webp`;
       return f;
     }));
-    scorri();
+    chiedi();
   });
 </script>
 </body>
