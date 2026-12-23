@@ -44,7 +44,7 @@ const PROGETTI = [
     punti: [
       { en: "Multiple accounts with a unified inbox, Gmail and Microsoft 365 included", it: "Più account con posta in arrivo unificata, Gmail e Microsoft 365 inclusi" },
       { en: "OpenPGP and S/MIME encryption", it: "Crittografia OpenPGP e S/MIME" },
-      { en: "AI assistant to proofread, summarise and translate emails", it: "Assistente AI per correggere, riassumere e tradurre le email" },
+      { en: "AI assistant to proofread, summarise and translate emails, also free on your own PC", it: "Assistente AI per correggere, riassumere e tradurre le email, anche gratis sul tuo PC" },
       { en: "Lite version for older Macs", it: "Versione Lite per i Mac più vecchi" },
     ],
     tag: ["Electron", "TypeScript"],
