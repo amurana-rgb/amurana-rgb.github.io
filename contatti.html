@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMASoft</title>
+<link rel="icon" href="immagini/imasoft.svg" type="image/svg+xml">
+<link rel="stylesheet" href="stile.css">
+<script src="comune.js"></script>
+<style>
+  html[lang="en"] :is(main, .voci) [lang="it"], html[lang="it"] :is(main, .voci) [lang="en"] { display:none; }
+  main { max-width:760px; margin:0 auto; padding:clamp(48px, 9vw, 110px) var(--pad) 0; }
+  h1 { font-size:clamp(2.2rem, 5vw, 3.6rem); font-weight:600; letter-spacing:-.04em; line-height:1.05; margin:0 0 18px; }
+  main p { color:var(--muted); margin:0; }
+  main p a { text-decoration:underline; text-underline-offset:3px; }
+  form { display:grid; gap:22px; margin-top:44px; }
+  label { display:grid; gap:8px; font-size:.95rem; }
+  input, textarea { font:inherit; color:var(--text); background:var(--panel); border:1px solid var(--line2); padding:12px 14px; width:100%; }
+  textarea { min-height:180px; resize:vertical; }
+  input:hover, textarea:hover { border-color:var(--muted); }
+  .trappola { position:absolute; left:-9999px; }
+  .nota { font-size:.88rem; }
+  .btn { font-family:inherit; cursor:pointer; justify-self:start; }
+  .btn:disabled { opacity:.5; cursor:default; }
+  #esito:empty { display:none; }
+  #esito { margin-top:24px; color:var(--text); border-left:2px solid var(--acc2); padding-left:14px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="marchio" href="index.html"><b><img src="immagini/imasoft.svg" alt="">IMASoft</b><small>by arkantos84</small></a>
+    <ul>
+      <li class="voci solo-largo"><a href="index.html#prodotti"><span lang="en">Products</span><span lang="it">Prodotti</span></a></li>
+      <li class="lingue" role="group" aria-label="Language / Lingua">
+        <button type="button" data-lingua="en" lang="en" aria-label="English">EN</button>
+        <button type="button" data-lingua="it" lang="it" aria-label="Italiano">IT</button>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+  <h1><span lang="en">Write to us</span><span lang="it">Scrivici</span></h1>
+  <p><span lang="en">Questions about a program, a problem to report, or a request about your data.</span><span lang="it">Domande su un programma, un problema da segnalare o una richiesta sui tuoi dati.</span></p>
+  <form>
+    <label><span lang="en">Your name</span><span lang="it">Il tuo nome</span><input name="nome" autocomplete="name" maxlength="100" required></label>
+    <label><span lang="en">Your email, for the reply</span><span lang="it">La tua email, per la risposta</span><input name="email" type="email" autocomplete="email" maxlength="200" required></label>
+    <label><span lang="en">Message</span><span lang="it">Messaggio</span><textarea name="messaggio" maxlength="5000" required></textarea></label>
+    <label class="trappola" aria-hidden="true">Sito<input name="sito" tabindex="-1" autocomplete="off"></label>
+    <p class="nota"><span lang="en">We use your name and email only to reply. The message arrives in our mailbox through Cloudflare and is not kept on the site.</span><span lang="it">Usiamo nome ed email solo per risponderti. Il messaggio arriva nella nostra casella tramite Cloudflare e non resta sul sito.</span> <a href="arkamail/privacy.html#contatti">Privacy</a></p>
+    <button class="btn pieno"><span lang="en">Send message</span><span lang="it">Invia messaggio</span></button>
+  </form>
+  <p id="esito" role="status"></p>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="mono">© 2026 IMASoft · by arkantos84</span>
+    <a class="mono" href="https://github.com/amurana-rgb">GitHub ↗</a>
+  </div>
+</footer>
+
+<script>
+  const TESTI = {
+    en: { titolo: "Contact", invio: "Sending…", fatto: "Message sent. We will reply to the email you gave us.", 400: "Check your name, email and message, then try again.",
+      429: "Too many messages in a row. Wait a minute, then try again.", errore: "The message was not sent. Your text is still here: check your connection and try again." },
+    it: { titolo: "Contatti", invio: "Invio in corso…", fatto: "Messaggio inviato. Risponderemo all’email che hai indicato.", 400: "Controlla nome, email e messaggio, poi riprova.",
+      429: "Troppi messaggi di seguito. Aspetta un minuto, poi riprova.", errore: "Il messaggio non è partito. Il testo è ancora qui: controlla la connessione e riprova." },
+  };
+  const modulo = document.querySelector("form"), pulsante = modulo.querySelector("button"), esito = document.getElementById("esito");
+  let stato = "";
+  const mostra = () => { document.title = TESTI[lingua].titolo + " · IMASoft"; esito.textContent = stato && (TESTI[lingua][stato] || TESTI[lingua].errore); };
+  collegaLingue(mostra);
+  modulo.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    pulsante.disabled = true; stato = "invio"; mostra();
+    try {
+      const r = await fetch("https://contatti.imasoftware.workers.dev", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.fromEntries(new FormData(modulo))) });
+      stato = r.ok ? "fatto" : String(r.status);
+      if (r.ok) { modulo.reset(); modulo.style.display = "none"; }
+    } catch { stato = "errore"; }
+    pulsante.disabled = false; mostra();
+  });
+</script>
+</body>
+</html>

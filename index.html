@@ -97,6 +97,7 @@
     <a class="marchio" href="#"><b><img src="immagini/imasoft.svg" alt=""><span id="marchio"></span></b><small id="firma"></small></a>
     <ul>
       <li><a href="#prodotti" data-t="prodotti"></a></li>
+      <li class="solo-largo"><a href="contatti.html" data-t="contatti"></a></li>
       <li class="solo-largo"><a id="github" href="#">GitHub ↗</a></li>
       <li class="lingue" role="group" aria-label="Language / Lingua">
         <button type="button" data-lingua="en" lang="en" aria-label="English">EN</button>
@@ -138,6 +139,7 @@
 <footer>
   <div class="wrap">
     <span class="mono" id="copyright"></span>
+    <a class="mono" href="contatti.html" data-t="contatti"></a>
     <a class="mono" id="github3" href="#">GitHub ↗</a>
   </div>
 </footer>
@@ -155,9 +157,9 @@
   }
 
   const TESTI = {
-    en: { prodotti: "Products", piattaforme: "Platforms", tecnologie: "Technologies", scopri: "Explore our products",
+    en: { prodotti: "Products", contatti: "Contact", piattaforme: "Platforms", tecnologie: "Technologies", scopri: "Explore our products",
       soluzioni: "Our solutions", scarica: "Download the demo", visita: "Visit website ↗" },
-    it: { prodotti: "Prodotti", piattaforme: "Piattaforme", tecnologie: "Tecnologie", scopri: "Scopri i prodotti",
+    it: { prodotti: "Prodotti", contatti: "Contatti", piattaforme: "Piattaforme", tecnologie: "Tecnologie", scopri: "Scopri i prodotti",
       soluzioni: "Le nostre soluzioni", scarica: "Scarica la demo", visita: "Visita il sito ↗" },
   };
   const t = (v) => (v && typeof v === "object" ? v[lingua] : v);
